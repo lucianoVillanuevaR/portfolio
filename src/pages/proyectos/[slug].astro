@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteShell from '../../components/SiteShell.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import PrimaryNav from '../../components/PrimaryNav.astro';
+import SidebarPanel from '../../components/SidebarPanel.astro';
+import TechnologyGroups from '../../components/TechnologyGroups.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import type { Project } from '../../content/projects';
+import { projects } from '../../content/projects';
+import { profile } from '../../content/profile';
+
+interface Props { project: Project }
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.name} | ${profile.name}`} description={project.summary}>
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" class="detail-grid">
+      <div class="main-column">
+        <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Proyectos', href: '/#proyectos' }, { label: project.name }]} />
+        <article class="project-detail">
+          <header><p>{project.category}</p><h1>{project.name}</h1></header>
+          <div class="detail-body">
+            <p>{project.summary}</p>
+            {project.details?.map((paragraph) => <p>{paragraph}</p>)}
+            {project.screenshots && project.screenshots.length > 0 && (
+              <div class="screenshots">
+                {project.screenshots.map((screenshot) => (
+                  <figure>
+                    <img src={screenshot.src} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} loading="lazy" />
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      </div>
+      <aside aria-label="Información del proyecto">
+        <SidebarPanel title="Tecnologías" icon="code">
+          <TechnologyGroups technologies={project.stack} />
+        </SidebarPanel>
+      </aside>
+    </main>
+    <SiteFooter />
+  </SiteShell>
+</BaseLayout>
+
+<style>
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--sidebar-width); gap: 0.9rem; padding: 0.9rem; }
+  .main-column { min-width: 0; }
+  .project-detail { border: var(--line-thin); background: var(--color-surface); }
+  header { padding: 0.55rem 0.7rem; border-bottom: var(--line-thin); background: var(--color-surface-raised); }
+  header p { margin: 0 0 0.15rem; color: var(--color-muted); font-size: 0.72rem; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  .detail-body { padding: 0.8rem 0.9rem; }
+  .detail-body p { margin: 0; }
+  .detail-body p + p { margin-top: 0.7rem; }
+  .screenshots { display: grid; gap: 0.7rem; margin-top: 0.9rem; }
+  figure { margin: 0; border: var(--line-thin); background: var(--color-inner); }
+  figure img { width: 100%; height: auto; }
+  @media (max-width: 860px) { .detail-grid { grid-template-columns: 1fr; min-height: 0; } }
+  @media (max-width: 600px) { .detail-grid { padding: 0.75rem; } }
+</style>

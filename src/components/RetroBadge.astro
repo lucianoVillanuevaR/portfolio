@@ -1,0 +1,17 @@
+---
+import type { ClassicBadge } from '../content/siteExtras';
+
+interface Props { badge: ClassicBadge }
+const { badge } = Astro.props;
+---
+
+<span class="retro-badge" lang="en" style={`--badge-background: ${badge.background}`}>
+  <span class="badge-top">{badge.top}</span>
+  <span class="badge-bottom">{badge.bottom}</span>
+</span>
+
+<style>
+  .retro-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: 0 0 88px; width: 88px; height: 31px; border: 1px solid var(--color-border-light); background: var(--badge-background); color: var(--color-text); font-family: var(--font-heading); text-align: center; white-space: nowrap; }
+  .badge-top { font-size: 8px; font-weight: 700; line-height: 10px; letter-spacing: 0.03em; }
+  .badge-bottom { font-size: 10px; font-weight: 700; line-height: 12px; letter-spacing: 0.01em; }
+</style>

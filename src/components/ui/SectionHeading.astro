@@ -1,0 +1,8 @@
+---
+interface Props { title: string; id?: string }
+const { title, id } = Astro.props;
+---
+<h2 class="section-heading" id={id}><span>{title}</span></h2>
+<style>
+  .section-heading { display: block; margin: 0 0 0.65rem; padding: 0.42rem 0.6rem; border: var(--line-thin); border-top-color: var(--color-border-light); background: var(--color-surface-raised); font-size: 0.92rem; font-weight: 700; }
+</style>

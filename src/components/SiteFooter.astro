@@ -1,0 +1,22 @@
+---
+import { classicBadges } from '../content/siteExtras';
+import RetroBadge from './RetroBadge.astro';
+import { profile } from '../content/profile';
+---
+<footer class="site-footer">
+  <div class="footer-line">
+    <span>{profile.name} — Portafolio personal</span>
+    <span>Actualizado: {profile.updated}</span>
+  </div>
+  {classicBadges.length > 0 && (
+    <ul class="badge-strip" aria-label="Distintivos del sitio">
+      {classicBadges.map((badge) => <li><RetroBadge badge={badge} /></li>)}
+    </ul>
+  )}
+</footer>
+<style>
+  .site-footer { border-top: var(--line-thin); background: var(--color-inner); color: var(--color-muted); font: 0.7rem/1.5 var(--font-body); }
+  .footer-line { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; }
+  .badge-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0; padding: 0.65rem 1rem 0.75rem; border-top: var(--line-thin); list-style: none; }
+  @media (max-width: 600px) { .footer-line { flex-direction: column; gap: 0.2rem; } }
+</style>

@@ -1,0 +1,12 @@
+---
+interface Props { href: string; label: string; variant?: 'primary' | 'secondary'; download?: boolean }
+const { href, label, variant = 'primary', download = false } = Astro.props;
+---
+<a class:list={['action-link', variant]} href={href} download={download || undefined}>{label}</a>
+<style>
+  .action-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.2rem; padding: 0.45rem 0.85rem; border: var(--line-thin); color: var(--color-text); font: 700 0.76rem/1.2 var(--font-body); text-align: center; text-decoration: none; }
+  .primary { border-color: var(--color-accent); background: var(--color-surface-raised); color: var(--color-accent-hover); }
+  .primary:hover { background: var(--color-accent); color: var(--color-page); }
+  .secondary { background: var(--color-surface); }
+  .secondary:hover { background: var(--color-surface-raised); color: var(--color-accent-hover); }
+</style>

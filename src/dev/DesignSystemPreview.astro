@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteShell from '../components/SiteShell.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PrimaryNav from '../components/PrimaryNav.astro';
+import SidebarPanel from '../components/SidebarPanel.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import TechnologyGroups from '../components/TechnologyGroups.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import ActionLink from '../components/ui/ActionLink.astro';
+import { projects } from '../content/projects';
+
+const technologies = [...new Set(projects.flatMap((project) => project.stack))];
+---
+<BaseLayout title="Sistema de diseño | Vista local" description="Vista local de componentes Classic Slate.">
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" class="preview-grid">
+      <div class="main-column">
+        <p class="preview-label">Vista de prueba · Solo desarrollo</p>
+        <section class="pixel-proposal" aria-labelledby="pixel-heading">
+          <SectionHeading id="pixel-heading" title="Recursos pixel art · Cabecera" />
+          <div class="banner-candidate">
+            <img src="/art/programmer-desk-pixel.svg" width="640" height="288" alt="Escritorio pixel art con dos monitores, código y terminal, teclado, ratón y taza" />
+            <div class="candidate-identity">
+              <p class="candidate-type">Portafolio personal · Informática</p>
+              <h3>Luciano Villanueva</h3>
+              <p>Desarrollo de software · Ingeniería · Tecnología</p>
+            </div>
+          </div>
+          <p class="proposal-note">Ilustración original aplicada a la cabecera pública. Nombre y subtítulo permanecen como texto HTML.</p>
+          <h3 class="icon-heading">Iconografía aplicada · 16 × 16 px</h3>
+          <ul class="pixel-icons" aria-label="Iconos pixel art del sitio">
+            <li><img src="/icons/pixel/home.svg" width="16" height="16" alt="" /><span>Inicio</span></li>
+            <li><img src="/icons/pixel/projects.svg" width="16" height="16" alt="" /><span>Proyectos</span></li>
+            <li><img src="/icons/pixel/experience.svg" width="16" height="16" alt="" /><span>Experiencia</span></li>
+            <li><img src="/icons/pixel/terminal.svg" width="16" height="16" alt="" /><span>Terminal</span></li>
+            <li><img src="/icons/pixel/profile.svg" width="16" height="16" alt="" /><span>Perfil</span></li>
+            <li><img src="/icons/pixel/link.svg" width="16" height="16" alt="" /><span>Enlaces</span></li>
+            <li><img src="/icons/pixel/code.svg" width="16" height="16" alt="" /><span>Código</span></li>
+            <li><img src="/icons/pixel/book.svg" width="16" height="16" alt="" /><span>Estudios</span></li>
+          </ul>
+          <p class="proposal-note">Familia pixel art utilizada en navegación, sidebar y favicon.</p>
+        </section>
+        <section class="intro" aria-labelledby="intro-heading">
+          <h1 id="intro-heading">Hola, soy Luciano Villanueva</h1>
+          <p>Vista de la identidad Classic Slate: tipografía de sistema, bordes rectos, superficies sólidas y componentes del portafolio.</p>
+          <div class="actions"><ActionLink href="#proyectos" label="Ver proyectos" /><ActionLink href="#muestras" label="Ver muestras" variant="secondary" /></div>
+        </section>
+        <section id="proyectos" aria-labelledby="projects-heading">
+          <SectionHeading id="projects-heading" title="Fichas de proyectos" />
+          <div class="project-list">{projects.map((project) => <ProjectCard project={project} />)}</div>
+        </section>
+        <section id="muestras" class="specimens" aria-labelledby="specimens-heading">
+          <SectionHeading id="specimens-heading" title="Muestras del sistema" />
+          <div class="swatches">
+            <div class="swatch page"><span>Exterior</span><code>#101215</code></div>
+            <div class="swatch inner"><span>Interior</span><code>#171B20</code></div>
+            <div class="swatch surface"><span>Panel</span><code>#22272E</code></div>
+            <div class="swatch raised"><span>Cabecera</span><code>#343F4C</code></div>
+            <div class="swatch accent"><span>Enlace</span><code>#9CBAD4</code></div>
+          </div>
+          <p class="type-sample">Verdana para lectura; Tahoma para títulos y navegación. Arial como respaldo.</p>
+        </section>
+      </div>
+      <aside class="sidebar" aria-label="Muestras de barra lateral">
+        <SidebarPanel title="Sobre mí"><p>Estudiante de ingeniería y desarrollador de software en formación.</p></SidebarPanel>
+        <SidebarPanel title="Tecnologías"><TechnologyGroups technologies={technologies} /></SidebarPanel>
+        <SidebarPanel title="Capturas"><p>Las fichas reservan espacio para capturas reales de los proyectos.</p></SidebarPanel>
+      </aside>
+    </main>
+    <SiteFooter />
+  </SiteShell>
+</BaseLayout>
+<style>
+  .preview-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--sidebar-width); gap: 1.1rem; padding: 1.2rem; }
+  .main-column { min-width: 0; }
+  .preview-label { margin-bottom: 0.65rem; color: var(--color-accent-hover); font: 0.68rem/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .pixel-proposal { margin-bottom: 1.2rem; border: var(--line-thin); background: var(--color-surface); }
+  .banner-candidate { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(12rem, 1fr); align-items: center; gap: 1rem; padding: 0.8rem; background: var(--color-inner); border-bottom: var(--line-thin); }
+  .banner-candidate img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .candidate-identity h3 { margin: 0.2rem 0 0.35rem; color: var(--color-text); font: 700 clamp(1.15rem, 2vw, 1.45rem)/1.2 var(--font-heading); }
+  .candidate-identity p { margin: 0; color: var(--color-muted); font-size: 0.78rem; }
+  .candidate-identity .candidate-type { color: var(--color-accent); font-size: 0.7rem; }
+  .proposal-note { margin: 0; padding: 0.55rem 0.8rem; color: var(--color-muted); font-size: 0.73rem; }
+  .icon-heading { margin: 0; padding: 0.5rem 0.8rem; border-top: var(--line-thin); border-bottom: var(--line-thin); background: var(--color-surface-raised); font: 700 0.82rem/1.3 var(--font-heading); }
+  .pixel-icons { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0.65rem 0.8rem; list-style: none; }
+  .pixel-icons li { display: flex; align-items: center; gap: 0.4rem; min-width: 7rem; padding: 0.25rem 0.5rem 0.25rem 0; color: var(--color-text); font-size: 0.75rem; }
+  .pixel-icons img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+  .intro { min-height: 14.5rem; margin-bottom: 1.2rem; padding: clamp(1.1rem, 2vw, 1.8rem); border: var(--line-thin); background: var(--color-surface); }
+  .intro h1 { margin-bottom: 0.5rem; font-size: clamp(2rem, 3vw, 2.9rem); }
+  .intro p { max-width: 44rem; margin-bottom: 0.8rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .project-list, .sidebar { display: grid; align-content: start; gap: 0.65rem; }
+  .specimens { margin-top: 1.7rem; }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+  .swatch { display: flex; flex-direction: column; justify-content: end; min-height: 5rem; padding: 0.45rem; border: var(--line-thin); font-size: 0.8rem; }
+  .swatch code { font-size: 0.7rem; }
+  .page { background: var(--color-page); } .inner { background: var(--color-inner); } .surface { background: var(--color-surface); } .raised { background: var(--color-surface-raised); } .accent { background: var(--color-accent); color: var(--color-page); }
+  .type-sample { margin-top: 0.8rem; color: var(--color-muted); }
+  @media (max-width: 860px) { .preview-grid { grid-template-columns: 1fr; } .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .preview-grid { padding: 0.75rem; } .sidebar { grid-template-columns: 1fr; } .swatches { grid-template-columns: repeat(2, 1fr); } .banner-candidate { grid-template-columns: 1fr; } }
+</style>

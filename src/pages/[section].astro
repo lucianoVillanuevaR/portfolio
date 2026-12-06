@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteShell from '../components/SiteShell.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PrimaryNav from '../components/PrimaryNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import type { SitePage } from '../content/siteExtras';
+import { publishedSitePages } from '../content/siteExtras';
+import { profile } from '../content/profile';
+
+interface Props { page: SitePage }
+
+export function getStaticPaths() {
+  return publishedSitePages.map((page) => ({
+    params: { section: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title={`${page.title} | ${profile.name}`} description={page.description}>
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" class="page-wrap">
+      <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: page.title }]} />
+      <section aria-labelledby="page-title">
+        <h1 id="page-title">{page.title}</h1>
+        <div class="page-body">
+          {page.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          {page.entries.length > 0 && <ul>{page.entries.map((entry) => <li>{entry.date && <time datetime={entry.date}>{entry.date}</time>}<strong>{entry.label}</strong>{entry.detail && <p>{entry.detail}</p>}</li>)}</ul>}
+        </div>
+      </section>
+    </main>
+    <SiteFooter />
+  </SiteShell>
+</BaseLayout>
+
+<style>
+  .page-wrap { max-width: 52rem; min-height: 17rem; padding: 0.9rem; }
+  section { border: var(--line-thin); background: var(--color-surface); }
+  h1 { margin: 0; padding: 0.55rem 0.7rem; border-bottom: var(--line-thin); background: var(--color-surface-raised); font-size: 1.25rem; }
+  .page-body { padding: 0.8rem 0.9rem; }
+  .page-body > p:last-child { margin-bottom: 0; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li + li { margin-top: 0.65rem; padding-top: 0.65rem; border-top: var(--line-thin); }
+  time { display: block; color: var(--color-muted); font-size: 0.72rem; }
+  strong { display: block; }
+  li p { margin: 0.15rem 0 0; color: var(--color-muted); }
+  @media (max-width: 600px) { .page-wrap { padding: 0.75rem; } }
+</style>

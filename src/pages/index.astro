@@ -1,14 +1,88 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteShell from '../components/SiteShell.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PrimaryNav from '../components/PrimaryNav.astro';
+import SidebarPanel from '../components/SidebarPanel.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteLog from '../components/SiteLog.astro';
+import TechnologyGroups from '../components/TechnologyGroups.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import { projects } from '../content/projects';
+import { publishedSiteLogEntries } from '../content/siteLog';
+import { visibleDevelopmentEnvironment, publishedSitePages } from '../content/siteExtras';
+import { profile } from '../content/profile';
+
+const technologies = [...new Set(projects.flatMap((project) => project.stack))];
 ---
 
-<BaseLayout
-  title="Portafolio personal"
-  description="Portafolio personal en construcción."
->
-  <main class="container">
-    <p class="eyebrow">Portafolio personal</p>
-    <h1>Próximamente</h1>
-    <p>Este sitio está en preparación.</p>
-  </main>
+<BaseLayout title={`${profile.name} | Portafolio`} description={`Portafolio de ${profile.name}: proyectos de desarrollo web, gestión de pedidos y personalización de terminales.`}>
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" class="home-grid">
+      <div class="main-column">
+        <section class="welcome" aria-labelledby="welcome-title">
+          <h1 id="welcome-title">Bienvenido a mi sitio web</h1>
+          <div class="welcome-copy">
+            <p>{profile.introduction}</p>
+            <p class="welcome-links"><a href="#proyectos">Ver proyectos »</a><span aria-hidden="true"> · </span><a href="#sobre-mi">Sobre mí »</a></p>
+          </div>
+        </section>
+        <section id="proyectos" class="projects" aria-labelledby="projects-title">
+          <SectionHeading id="projects-title" title="Proyectos destacados" />
+          <div class="project-list">{projects.map((project, index) => <ProjectCard project={project} number={index + 1} />)}</div>
+        </section>
+        <section id="experiencia" class="experience" aria-labelledby="experience-title">
+          <SectionHeading id="experience-title" title="Experiencia" />
+          <div class="experience-box">
+            <p class="box-label">{profile.experience.type}</p>
+            <h3>{profile.experience.project}</h3>
+            <p>{profile.experience.description}</p>
+          </div>
+        </section>
+        <SiteLog entries={publishedSiteLogEntries} />
+      </div>
+      <aside class="sidebar" aria-label="Información complementaria">
+        <div id="sobre-mi"><SidebarPanel title="Sobre mí" icon="profile"><p>{profile.about}</p></SidebarPanel></div>
+        <div id="tecnologias"><SidebarPanel title="Tecnologías" icon="code"><TechnologyGroups technologies={technologies} /></SidebarPanel></div>
+        <div id="enlaces"><SidebarPanel title="Enlaces" icon="links"><ul class="link-list"><li><a href="#proyectos">Proyectos destacados <span aria-hidden="true">↗</span></a></li><li><a href="#experiencia">Experiencia <span aria-hidden="true">↗</span></a></li>{publishedSitePages.map((page) => <li><a href={`/${page.slug}/`}>{page.title} <span aria-hidden="true">↗</span></a></li>)}<li><a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a></li></ul></SidebarPanel></div>
+        <SidebarPanel title="Estudios y ubicación" icon="book"><dl class="facts"><div><dt>Estudios</dt><dd>{profile.studies}</dd></div><div><dt>Ubicación</dt><dd>{profile.location}</dd></div></dl></SidebarPanel>
+        {visibleDevelopmentEnvironment.length > 0 && <SidebarPanel title="Entorno de desarrollo" icon="terminal"><ul class="environment-list">{visibleDevelopmentEnvironment.map((item) => <li>{item}</li>)}</ul></SidebarPanel>}
+      </aside>
+    </main>
+    <SiteFooter />
+  </SiteShell>
 </BaseLayout>
+
+<style>
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--sidebar-width); gap: 0.9rem; padding: 0.9rem; }
+  .main-column { min-width: 0; }
+  .welcome { margin-bottom: 0.85rem; border: var(--line-thin); border-top-color: var(--color-border-light); background: var(--color-surface); }
+  .welcome h1 { margin: 0; padding: 0.42rem 0.6rem; border-bottom: var(--line-thin); background: var(--color-surface-raised); font-size: 1rem; font-weight: 700; }
+  .welcome-copy { padding: 0.8rem 0.9rem; }
+  .welcome-copy > p { max-width: 42rem; margin-bottom: 0.6rem; }
+  .welcome-links { margin-bottom: 0 !important; font-size: 0.8rem; }
+  .welcome-links span { color: var(--color-muted); }
+  .project-list { border: var(--line-thin); border-top-color: var(--color-border-light); background: var(--color-surface); }
+  .sidebar { display: grid; align-content: start; gap: 0.6rem; }
+  .experience { margin-top: 1.2rem; }
+  .experience-box { padding: 0.8rem 0.9rem; border: var(--line-thin); background: var(--color-surface); }
+  .box-label { margin-bottom: 0.3rem; color: var(--color-muted); font: 0.72rem/1.4 var(--font-body); }
+  .experience-box h3 { margin: 0 0 0.25rem; font-size: 1.04rem; }
+  .experience-box p:last-child { margin: 0; color: var(--color-muted); font-size: 0.9rem; }
+  .sidebar > div[id] { scroll-margin-top: 1rem; }
+  .link-list { margin: -0.3rem 0; padding: 0; list-style: none; }
+  .link-list li + li { border-top: 1px solid var(--color-border); }
+  .link-list a { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.1rem; color: var(--color-accent); text-decoration: underline; }
+  .link-list a:hover { color: var(--color-accent-hover); }
+  .link-list span { color: var(--color-accent-hover); }
+  .facts { margin: -0.2rem 0; }
+  .facts div + div { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--color-border); }
+  .facts dt { color: var(--color-muted); font: 0.72rem/1.4 var(--font-body); font-weight: 700; }
+  .facts dd { margin: 0.15rem 0 0; color: var(--color-text); }
+  .environment-list { margin: 0; padding-left: 1.1rem; }
+  @media (max-width: 860px) { .home-grid { grid-template-columns: 1fr; } .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .home-grid { gap: 1rem; padding: 0.75rem; } .welcome-copy { padding: 0.85rem; } .sidebar { grid-template-columns: 1fr; } }
+</style>

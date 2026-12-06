@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteShell from '../../components/SiteShell.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import PrimaryNav from '../../components/PrimaryNav.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import type { SiteLogEntry } from '../../content/siteLog';
+import { publishedSiteLogEntries } from '../../content/siteLog';
+
+interface Props { entry: SiteLogEntry }
+
+export function getStaticPaths() {
+  return publishedSiteLogEntries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<BaseLayout title={`${entry.title} | Bitácora técnica`} description={entry.summary}>
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" class="article-wrap">
+      <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Bitácora técnica' }, { label: entry.title }]} />
+      <article>
+        <header><time datetime={entry.date}>{entry.date}</time><h1>{entry.title}</h1></header>
+        <div class="article-body">{entry.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+      </article>
+    </main>
+    <SiteFooter />
+  </SiteShell>
+</BaseLayout>
+
+<style>
+  .article-wrap { max-width: 52rem; min-height: 17rem; padding: 0.9rem; }
+  article { border: var(--line-thin); background: var(--color-surface); }
+  header { padding: 0.55rem 0.7rem; border-bottom: var(--line-thin); background: var(--color-surface-raised); }
+  time { display: block; margin-bottom: 0.15rem; color: var(--color-muted); font-size: 0.72rem; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  .article-body { padding: 0.8rem 0.9rem; }
+  .article-body p:last-child { margin-bottom: 0; }
+  @media (max-width: 600px) { .article-wrap { padding: 0.75rem; } }
+</style>

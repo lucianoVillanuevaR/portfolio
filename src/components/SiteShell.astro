@@ -1,0 +1,5 @@
+<div class="site-shell"><slot /></div>
+<style>
+  .site-shell { width: min(calc(100% - 2rem), var(--page-width)); margin: 0.75rem auto; border: var(--line-thin); border-top-color: var(--color-border-light); border-bottom-color: var(--color-border-dark); background: var(--color-inner); }
+  @media (max-width: 600px) { .site-shell { width: min(calc(100% - 0.75rem), var(--page-width)); } }
+</style>

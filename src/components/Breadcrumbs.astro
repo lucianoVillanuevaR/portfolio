@@ -1,0 +1,23 @@
+---
+interface Item { label: string; href?: string }
+interface Props { items: readonly Item[] }
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Ruta de navegación">
+  <ol>
+    {items.map((item, index) => (
+      <li>
+        {index > 0 && <span class="separator" aria-hidden="true">/</span>}
+        {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs { margin-bottom: 0.6rem; color: var(--color-muted); font-size: 0.75rem; }
+  ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  li { margin: 0; padding: 0; border: 0; }
+  .separator { margin-inline: 0.25rem; }
+</style>

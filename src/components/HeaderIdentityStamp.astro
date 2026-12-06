@@ -1,0 +1,14 @@
+<div class="header-stamp" lang="en">
+  <p class="site-kind">Personal Website</p>
+  <p class="established">Est. 2026</p>
+  <span class="linux-user">LINUX USER</span>
+</div>
+
+<style>
+  .header-stamp { display: grid; flex: 0 0 auto; justify-items: end; gap: 0.22rem; margin-left: auto; text-align: right; }
+  p { margin: 0; }
+  .site-kind { color: var(--color-text); font: 700 0.76rem/1.2 var(--font-heading); }
+  .established { color: var(--color-muted); font: 0.72rem/1.2 var(--font-mono); }
+  .linux-user { display: inline-block; margin-top: 0.15rem; padding: 0.25rem 0.45rem; border: var(--line-thin); background: var(--color-surface); color: var(--color-accent); font: 700 0.68rem/1.15 var(--font-mono); letter-spacing: 0.04em; }
+  @media (max-width: 900px) { .header-stamp { display: none; } }
+</style>

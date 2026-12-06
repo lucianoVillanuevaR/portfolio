@@ -1,0 +1,30 @@
+---
+import Badge from './ui/Badge.astro';
+import type { Project } from '../content/projects';
+interface Props { project: Project; number?: number }
+const { project, number } = Astro.props;
+---
+<article class="project-card">
+  <div class="art-slot" aria-hidden="true"></div>
+  <div class="project-copy">
+    <div class="title-line"><h3><a href={`/proyectos/${project.slug}/`}>{project.name}</a></h3><Badge label={project.category} /></div>
+    <p>{project.summary}</p>
+    <ul aria-label={`Tecnologías de ${project.name}`}>{project.stack.map((technology) => <li>{technology}</li>)}</ul>
+  </div>
+  {number && <span class="number" aria-hidden="true">{String(number).padStart(2, '0')}</span>}
+</article>
+<style>
+  .project-card { position: relative; display: grid; grid-template-columns: minmax(10rem, 27%) 1fr; gap: 0.85rem; min-height: 7.2rem; padding: 0.55rem; background: var(--color-surface); }
+  .project-card + .project-card { border-top: var(--line-thin); }
+  .art-slot { min-height: 6rem; border: var(--line-thin); background: var(--color-inner); }
+  .number { position: absolute; right: 0.7rem; bottom: 0.45rem; color: var(--color-muted); font: 0.69rem var(--font-mono); }
+  .project-copy { align-self: center; padding-right: 1.2rem; }
+  .title-line { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+  h3 { margin: 0; font-size: 1.04rem; }
+  h3 a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; }
+  h3 a:hover { color: var(--color-accent-hover); }
+  p { margin: 0.15rem 0 0.45rem; line-height: 1.4; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.25rem 0.65rem; margin: 0; padding: 0; color: var(--color-muted); list-style: none; font: 0.72rem/1.4 var(--font-body); }
+  li + li::before { content: '·'; color: var(--color-muted); margin-right: 0.65rem; }
+  @media (max-width: 640px) { .project-card { grid-template-columns: 1fr; } .art-slot { min-height: 6rem; } }
+</style>
