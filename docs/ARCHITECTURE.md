@@ -8,7 +8,7 @@ Destino confirmado: `https://lucianovillanuevar.github.io/portfolio/`. `astro.co
 
 `src/pages/404.astro` reutiliza layout, marco, cabecera, navegación, panel y pie. Se genera como `dist/404.html`, con `noindex, follow`, enlaces adaptados y sin canonical. No altera las cinco rutas de contenido existentes.
 
-`.github/workflows/deploy.yml` compila desde `main` con Node de `.nvmrc`, `npm ci` y `npm run validate`, que incluye el build. Carga únicamente `dist/`; un job dependiente publica en el entorno `github-pages` con permisos Pages/OIDC y solo para `main`. Preparar este archivo no ejecuta un despliegue. La configuración remota y primera publicación quedan a cargo del propietario.
+`.github/workflows/deploy.yml` compila desde `main` con Node de `.nvmrc`, `npm ci` y `npm run validate`, que incluye el build. Carga únicamente `dist/`; un job dependiente publica en el entorno `github-pages` con permisos Pages/OIDC y solo para `main`. La primera publicación se completó el 13.12.2026 desde `230cfab`, con build/deploy correctos y validación de la URL pública. Los resultados reales están en `FINAL_AUDIT.md`. Cada push posterior a `main` vuelve a ejecutar este flujo.
 
 ## Estado actual
 

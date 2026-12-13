@@ -1,6 +1,6 @@
 # Portafolio personal
 
-**0.4.0 — Production Ready**. Astro 7, TypeScript estricto y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Preparado para GitHub Pages; esta versión no se ha publicado desde esta sesión.
+**0.4.0 — Production Ready**. Astro 7, TypeScript estricto y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Publicado en GitHub Pages y verificado el 13.12.2026.
 
 URL de producción configurada: **https://lucianovillanuevar.github.io/portfolio/**.
 
@@ -28,15 +28,17 @@ npm run preview
 
 Rutas públicas bajo `/portfolio/`: inicio, `sobre-mi/`, `proyectos/riquisimo/`, `proyectos/ferreteria-tuperno/` y `proyectos/retro-terminal/`. La compilación incluye también `404.html`, `sitemap.xml` y `robots.txt`. Las secciones opcionales no generan rutas sin contenido real y `published: true`.
 
-La auditoría actual y sus límites están en [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md). Se reutilizaron las herramientas locales de navegador y Axe sin añadir dependencias al proyecto. Lighthouse y la ejecución real del workflow siguen pendientes. Las alertas moderadas conocidas se mantienen en [docs/DEPENDENCY_REVIEW.md](docs/DEPENDENCY_REVIEW.md); no ejecutar correcciones forzadas.
+La auditoría actual y sus límites están en [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md). Se reutilizaron las herramientas locales de navegador y Axe sin añadir dependencias al proyecto. Lighthouse y la revisión con tecnologías de asistencia siguen pendientes; la primera ejecución real del workflow y la verificación pública ya se completaron. Las alertas moderadas conocidas se mantienen en [docs/DEPENDENCY_REVIEW.md](docs/DEPENDENCY_REVIEW.md); no ejecutar correcciones forzadas.
+
+La publicación inicial corresponde al commit [`230cfab`](https://github.com/lucianoVillanuevaR/portfolio/commit/230cfabf94abad3a390aba1a965e1f6b38399699), integrado por fast-forward en `main`. [Actions #1](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49136329422) terminó con `build` y `deploy` correctos. Las cinco rutas públicas, recursos, enlaces, canonical, sitemap, 404, teclado, panel y carruseles fueron comprobados sobre la URL real. Los 137 archivos públicos cotejados coinciden con el build; la marca `.nojekyll` queda fuera de esa comprobación HTTP. El detalle y las limitaciones están en la auditoría.
 
 ## GitHub Pages
 
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) se activa con un push a `main` o manualmente desde Actions. Lee Node de `.nvmrc`, instala con `npm ci`, ejecuta `npm run validate` y carga únicamente `dist/`. El job de despliegue depende del build correcto, se limita a `main` y usa el entorno `github-pages` con permisos `pages: write` e `id-token: write`. No utiliza una rama `gh-pages` ni un token personal.
 
-Antes de publicar, configurar en el repositorio **Settings → Pages → Build and deployment → Source: GitHub Actions**. Revisar que las protecciones del entorno `github-pages` admitan `main`. Estas opciones no se han modificado automáticamente. El flujo sigue la [guía oficial de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Pages ya está configurado con **Settings → Pages → Build and deployment → Source: GitHub Actions** y el entorno `github-pages` permitió publicar desde `main`. No se modificaron esos ajustes durante el despliegue. El flujo sigue la [guía oficial de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-Cuando el propietario decida publicar, revisar y preparar el commit con los cambios deseados, incluidos los archivos nuevos:
+Para futuras actualizaciones, revisar y preparar el commit con los cambios deseados, incluidos los archivos nuevos:
 
 ```sh
 git status --short
@@ -45,13 +47,13 @@ git diff
 # Después de revisar el contenido de cada archivo y los cambios previos existentes:
 git add -- .github astro.config.mjs package.json package-lock.json src public docs README.md CHANGELOG.md
 git diff --cached
-git commit -m "Prepare 0.4.0 Production Ready for GitHub Pages"
+git commit -m "docs(portfolio): describe the reviewed changes"
 git push origin main
 ```
 
-Estos comandos de Git son instrucciones para una ejecución futura; no se ejecutaron. Deben usarse sobre la rama `main` revisada. El push activará el despliegue automático. Como alternativa, tras existir el commit en `main`, se puede ejecutar el workflow manualmente desde Actions, seleccionando esa rama.
+Este ejemplo es para futuras actualizaciones sobre una rama `main` revisada; adaptar el mensaje Conventional Commits al cambio real. En la publicación inicial se creó el commit de versión en `feature/project-case-studies`, se integró en `main` por fast-forward y se hizo push normal. Los siguientes pushes también activarán el despliegue automático. Se puede ejecutar el workflow manualmente desde Actions seleccionando `main`.
 
-Después del primer despliegue: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos; ejecutar Lighthouse. GitHub Pages determina cabeceras y compresión, que aún no se han validado en remoto. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
+Después del primer despliegue: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos; ejecutar Lighthouse. GitHub Pages determina cabeceras y compresión; se verificaron los tipos MIME y `Cache-Control: max-age=600` de los recursos públicos. Queda pendiente un análisis completo de cabeceras, compresión y rendimiento de campo. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
 
 ## URLs y SEO
 

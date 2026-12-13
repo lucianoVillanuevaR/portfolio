@@ -1,6 +1,53 @@
 # Auditoría técnica final para producción
 
-## Actualización vigente: 0.4.0 — Production Ready
+## Publicación verificada: 0.4.0 — Production Ready
+
+**13.12.2026 · PUBLICADO Y VERIFICADO, con observaciones conocidas.** URL: [https://lucianovillanuevar.github.io/portfolio/](https://lucianovillanuevar.github.io/portfolio/). La versión de `package.json` y del lockfile permanece en **0.4.0**. Esta sección registra resultados públicos reales y prevalece sobre las etapas locales e históricas que siguen.
+
+### Git, revisión y despliegue
+
+- Rama inicial: `feature/project-case-studies`, sobre `8437086`. Se revisaron `git status`, diff, archivos nuevos, remoto y commits anteriores; se actualizó la información remota con `git fetch`. `origin/main` estaba en `fd907b6`, antecesor del trabajo local.
+- Se creó [`230cfab`](https://github.com/lucianoVillanuevaR/portfolio/commit/230cfabf94abad3a390aba1a965e1f6b38399699), `feat(portfolio): prepare 0.4.0 production release for GitHub Pages`, que incorpora la versión preparada y las funcionalidades previamente revisadas. `main` se actualizó mediante **fast-forward** desde la rama de trabajo, conservando `fd907b6`, `9e17e45` y `8437086`. El push a `origin/main` fue normal: no se reescribió historial ni se utilizó force push.
+- Se revisaron 90 archivos candidatos (aproximadamente 4.89 MB), los dos commits locales anteriores y los archivos staged. El escaneo por patrones no encontró claves privadas, tokens reconocibles ni literales de credenciales; no detectó archivos temporales o de entorno entre los candidatos. Las 19 capturas autorizadas no contenían entradas EXIF. La revisión anterior de su contenido visual sigue aplicando. No se publicaron `.audit/`, `dist/`, `node_modules/`, `.astro/`, logs ni `.env` como código del repositorio. El artefacto de Pages contiene exclusivamente `dist/`.
+- Se repitieron `npm run validate` (39 archivos, cero errores, warnings e hints) y `npm run build`, ambos correctos antes del push. El lockfile conserva exactamente las mismas entradas de dependencias; solo cambió la versión raíz de la aplicación.
+- [GitHub Actions #1, ejecución 49136329422](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49136329422): **completed / success**. Jobs `build` y `deploy`: **success**, incluidas instalación con `npm ci`, Node de `.nvmrc`, validación/build, carga del artefacto, configuración y publicación en Pages. Pages ya estaba configurado con Actions; no se cambiaron ajustes de la cuenta ni repositorios externos.
+- Tras comprobar producción se prepara un segundo commit documental Conventional Commits. Su push vuelve a activar el mismo workflow. Este informe identifica el commit funcional y la ejecución inicial que sustentan las pruebas; el estado de ejecuciones posteriores se puede consultar en [Actions](https://github.com/lucianoVillanuevaR/portfolio/actions).
+
+### Verificación sobre la URL pública
+
+La comprobación se realizó después de que Actions confirmara el despliegue, usando Chrome 159/Playwright local y solicitudes HTTPS al dominio real, sin sustituirlo por preview ni interceptar respuestas. Evidencias locales ignoradas por Git: `.audit/deployment/`, con las pruebas públicas en `public/` dentro de ese directorio. Las pruebas automatizadas no se presentan como una sesión humana con lector de pantalla.
+
+| Comprobación real | Resultado |
+| --- | --- |
+| `/portfolio/` | 200, canonical y `og:url` correctos |
+| `/portfolio/sobre-mi/` | 200, canonical y `og:url` correctos |
+| `/portfolio/proyectos/riquisimo/` | 200, canonical y `og:url` correctos |
+| `/portfolio/proyectos/ferreteria-tuperno/` | 200, canonical y `og:url` correctos |
+| `/portfolio/proyectos/retro-terminal/` | 200, canonical y `og:url` correctos |
+| Archivos públicos | **137 respuestas 200**, con bytes idénticos al build local: HTML, JS, CSS, imágenes, favicon, textura, licencia, robots y sitemap. La marca `.nojekyll`, incluida en el artefacto, no se intenta servir como recurso público. |
+| Recursos y prefijo | HTML, `srcset`, imágenes de ampliación, CSS y navegación sin URLs locales fuera de `/portfolio/`. Tipos MIME de HTML, JS, CSS, PNG, SVG, WebP, XML y texto verificados. Cache observada: `max-age=600`, gestionada por Pages. |
+| Enlaces y anclas | **76 destinos internos** comprobados, con 200 y anclas existentes; **38 enlaces externos** consultados sin autenticación, todos con 200. |
+| SEO | Canonical absoluto por cada ruta, Open Graph con PNG existente autorizado y dimensiones/alt; sitemap XML con las cinco URLs públicas, sin 404 o páginas opcionales no publicadas. Robots contiene la referencia absoluta al sitemap. |
+| 404 reales | Cuatro rutas inexistentes devuelven **HTTP 404** y contenido Classic Slate propio, incluida una ruta profunda, la vista de diseño y una sección no publicada. `404.html` tiene `noindex, follow` y no tiene canonical. |
+| Responsive | 45 combinaciones de las cinco páginas entre 320 y 1920 px y 20 comprobaciones con texto al 200 %, sin desbordamiento horizontal. |
+| Axe | **18 análisis sin infracciones detectadas**: cinco páginas a dos anchos, seis estados del panel/visores y 404 a dos anchos. Se conservan los resultados incompletos conocidos. |
+| Teclado y accesibilidad | 219 paradas de teclado; salto al contenido con foco; panel con Enter, Tab/Mayús+Tab, Escape y restauración; controles y foco visibles; persistencia, restablecimiento y almacenamiento bloqueado/corrupto correctos. Visores de los tres proyectos correctos. |
+| Carruseles | 18 condiciones de avance, pausa y reanudación con reloj controlado en Riquísimo y Retro Terminal; movimiento reducido y navegación manual correctos. Un control adicional con reloj real confirmó el avance de Punto de venta a Modo fácil tras 10.5 s. |
+| Consola y carga | Sin errores JavaScript o de consola ni respuestas HTTP fallidas en los recorridos de las cinco páginas. Un favicon se abortó al cambiar rápidamente de navegación en el arnés; su comprobación individual respondió 200 y coincidió con el archivo local. La barra de desarrollo de Astro está ausente. |
+
+Evidencias: `security.json`, `validate.log`, `build.log`, `actions-release-runs.json`, `actions-release-jobs.json`, `npm-audit.json` y, bajo `public/`, `browser.json`, `contracts.json`, `interactions.json`, `flows.json`, `extras.json`, `realtime.json`, `external.json` y capturas. La igualdad byte a byte coteja la salida remota con los archivos de `dist/` sin incorporarlos a Git.
+
+### Observaciones y pendientes después de publicar
+
+- **Media — dependencias:** la nueva consulta de `npm audit --json` mantiene cuatro paquetes moderados, cero altos y cero críticos; código de salida 1 esperado por los avisos conocidos. No se ejecutaron correcciones forzadas. Detalle en `DEPENDENCY_REVIEW.md`.
+- **Media — alcance de accesibilidad:** falta revisión con lectores de pantalla, Firefox/Safari y móviles físicos; los resultados incompletos de Axe no se convierten en aprobaciones. No se declara conformidad completa WCAG 2.2 AA.
+- **Baja — rendimiento y cabeceras:** queda pendiente Lighthouse y una evaluación completa de compresión, cabeceras y métricas de usuarios. Las mediciones locales históricas no se presentan como Core Web Vitals públicos. No se cambiaron las políticas de caché que controla Pages.
+- **Baja — robots del host:** `https://lucianovillanuevar.github.io/robots.txt` respondió 404 durante la revisión. El archivo de `/portfolio/robots.txt` existe, pero no sustituye al de la raíz. Se puede enviar el sitemap en Search Console o referenciarlo desde el sitio raíz si su propietario lo administra; no se modificó otro repositorio.
+- La ejecución adicional causada por el commit documental debe monitorizarse como cualquier push posterior a `main`. El código funcional y la versión no cambian con esa documentación.
+
+No aparecieron conflictos ni fallos funcionales relevantes en la publicación inicial. La integración preserva el historial y se mantiene **0.4.0**. La publicación está completada; las observaciones anteriores son límites o seguimientos conocidos, no resultados inventados.
+
+## Preparación local anterior: 0.4.0 — Production Ready
 
 **13.12.2026 · LISTO CON OBSERVACIONES para la primera publicación en GitHub Pages.** Destino confirmado: `https://lucianovillanuevar.github.io/portfolio/`. La versión está preparada localmente; no se ejecutaron commit, push, merge, cambios de configuración remota ni despliegue. El informe de 0.3.0 que sigue se conserva como evidencia histórica; los resultados nuevos de este apartado prevalecen para 0.4.0.
 

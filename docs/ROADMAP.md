@@ -1,16 +1,16 @@
 # Hoja de ruta
 
-## 0.4.0 — Production Ready
+## 0.4.0 — Production Ready · publicada el 13.12.2026
 
 Preparación local completada para `https://lucianovillanuevar.github.io/portfolio/`: Astro con origen y base, rutas y recursos adaptados, canonical y Open Graph, sitemap, robots y página 404 Classic Slate. La versión de `package.json` y del lockfile es 0.4.0, sin cambiar versiones de dependencias.
 
-Se preparó el workflow de GitHub Pages desde `main`, con Node de `.nvmrc`, `npm ci`, validación/build y publicación del artefacto `dist/` solo después de una compilación correcta. El workflow y las comprobaciones del subdirectorio se documentan en `FINAL_AUDIT.md` y README. No se ha ejecutado en GitHub ni se ha publicado el sitio.
+Se preparó el workflow de GitHub Pages desde `main`, con Node de `.nvmrc`, `npm ci`, validación/build y publicación del artefacto `dist/` solo después de una compilación correcta. El workflow y las comprobaciones del subdirectorio se documentan en `FINAL_AUDIT.md` y README. La publicación desde `main` se completó con el commit `230cfab` y Actions #1 (build y deploy correctos). Se verificaron las cinco rutas y sus recursos, anclas, metadatos y funcionalidades en producción; resultados en `FINAL_AUDIT.md`.
 
-### Pendientes para publicar
+### Seguimiento después de publicar
 
-- Revisar los cambios y crear el commit cuando el propietario lo decida; no se hicieron commit, push, merge ni despliegue automáticamente.
-- Seleccionar GitHub Actions como fuente de Pages y verificar las protecciones del entorno para `main`.
-- Tras publicar, revisar rutas, 404, HTTPS, cabeceras, caché, metadatos y funcionamiento en el alojamiento real. Ejecutar Lighthouse.
+- Publicación autorizada completada con commit Conventional Commits, integración fast-forward y push normal, conservando el historial. Las actualizaciones futuras requieren revisión y el mismo flujo de validación.
+- GitHub Actions ya era la fuente de Pages y el entorno permitió publicar desde `main`; no se modificaron estos ajustes.
+- Rutas, recursos, anclas, 404, HTTPS, metadatos, tipos MIME y caché básica verificados en el alojamiento real. Mantener las comprobaciones tras cada actualización; completar Lighthouse y una revisión de cabeceras, compresión y rendimiento de campo.
 - Registrar o enviar el sitemap desde el dominio raíz o Search Console si se desea facilitar su descubrimiento. El robots alojado en `/portfolio/` no sustituye al robots del host; no se modifica otro repositorio.
 - Ampliar la revisión con lectores de pantalla y otros navegadores/dispositivos antes de afirmar conformidad completa WCAG 2.2 AA.
 - Mantener el seguimiento de las cuatro alertas moderadas de construcción descritas en `DEPENDENCY_REVIEW.md`; adoptar una corrección compatible cuando esté disponible, sin downgrades ni overrides forzados.
