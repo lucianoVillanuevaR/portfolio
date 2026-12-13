@@ -1,0 +1,210 @@
+# Auditoría técnica final para producción
+
+## Actualización vigente: 0.4.0 — Production Ready
+
+**13.12.2026 · LISTO CON OBSERVACIONES para la primera publicación en GitHub Pages.** Destino confirmado: `https://lucianovillanuevar.github.io/portfolio/`. La versión está preparada localmente; no se ejecutaron commit, push, merge, cambios de configuración remota ni despliegue. El informe de 0.3.0 que sigue se conserva como evidencia histórica; los resultados nuevos de este apartado prevalecen para 0.4.0.
+
+### Correcciones y configuración
+
+- Astro usa `site: 'https://lucianovillanuevar.github.io'`, `base: '/portfolio'` y `trailingSlash: 'always'`. El helper `withBase` compartido adapta navegación, fichas, breadcrumbs, enlaces de experiencia, datos de Sobre mí, recursos públicos, favicon, licencia, enlaces opcionales y vista de desarrollo, sin cambiar los datos editoriales. Los imports de imágenes y scripts los adapta Astro; la textura CSS se verificó como `/portfolio/textures/slate-grid.svg` en la salida de Vite.
+- Canonical y `og:url` absolutos por página, sin query ni fragmento, con el dominio real; Open Graph incluye título, descripción, tipo, idioma, nombre del sitio, imagen PNG autorizada, URL segura, tipo, dimensiones y alt. Se reutiliza la portada de cada caso y Workspace de Retro Terminal como imagen general. Origen y permisos de los derivados registrados en `design/ASSETS.md`.
+- Sitemap estático sin dependencias nuevas: usa proyectos y las mismas colecciones publicadas que las rutas; contiene exactamente las cinco páginas de contenido. No inventa fechas ni incluye 404, vista de desarrollo o secciones no publicadas. Robots referencia su URL absoluta.
+- `404.astro` genera `dist/404.html`, con Classic Slate, navegación y recursos bajo la base, enlaces de recuperación, foco accesible, `noindex, follow` y sin canonical. Las rutas inexistentes no se convierten en respuestas 200 de la portada.
+- Workflow local `.github/workflows/deploy.yml`: push a `main` o ejecución manual; Node de `.nvmrc`, `npm ci` y `npm run validate` antes de cargar `dist/`. El job de publicación depende del build, está restringido a `main` y usa Pages/OIDC en `github-pages`. Se verificó sintaxis YAML, dependencia entre jobs, comando de instalación, versión de Node y directorio del artefacto. La configuración sigue las guías oficiales de [Astro para Pages](https://docs.astro.build/en/guides/deploy/github/) y [workflows de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). No se ejecutó en GitHub.
+- `package.json` y las dos versiones raíz de `package-lock.json` están en **0.4.0**. No se cambiaron versiones de dependencias. README, CHANGELOG, roadmap, arquitectura, sistema de diseño y registro de recursos reflejan la preparación de producción.
+
+### Pruebas nuevas bajo `/portfolio/`
+
+Se reutilizaron Chrome 159, Playwright local 1.66.0 y Axe 4.10.3, sin añadir paquetes. La compilación se sirvió desde `http://127.0.0.1:4323/portfolio/`. Evidencias y scripts: `.audit/production-ready/`, ignorado por Git y fuera del artefacto publicado.
+
+| Prueba | Resultado nuevo | Evidencia local |
+| --- | --- | --- |
+| `npm ci` con Node 24.21.0 | Instalación reproducible correcta desde el lockfile | `npm-ci.log` |
+| `npm run validate`, después de `npm ci` | 39 archivos revisados; cero errores, warnings e hints; build correcto | `validate.log` |
+| `npm run build`, ejecución adicional | Seis páginas HTML, más sitemap y robots, generadas correctamente | `build.log` |
+| Cinco rutas de contenido | 200 en inicio, Sobre mí y tres proyectos, siempre bajo `/portfolio/` | `browser.json` |
+| Responsive | 45 combinaciones a 320–1920 px y 20 con texto al 200 %; sin desbordamiento | `browser.json` |
+| Axe en las cinco rutas | 10 análisis a 320 y 1920 px; cero infracciones detectadas | `browser.json` |
+| Panel y tres visores | 15 comprobaciones funcionales y seis análisis Axe; sin fallos ni infracciones detectadas | `interactions.json` |
+| Teclado | 219 paradas en diez recorridos; foco visible, sin controles cubiertos en las cajas inspeccionadas | `flows.json` |
+| Carruseles | 18 condiciones con reloj controlado en Riquísimo y Retro Terminal, todas correctas; avance, pausa por puntero/foco/visor/fuera de vista, control manual y reanudación | `flows.json` |
+| Temporización real | Riquísimo avanzó de Punto de venta a Modo fácil tras esperar 10.5 s reales | `realtime.json` |
+| Anclas y recursos del DOM | 76 destinos locales y sus anclas, sin fallos | `browser.json` |
+| Contrato de publicación | 138 archivos servidos con 200; HTML, `srcset`, imágenes ampliadas y CSS sin rutas locales fuera de `/portfolio/`; canonical, Open Graph, cinco URLs XML y robots verificados | `contracts.json` |
+| 404 | Sin desbordamientos a 320 y 1920 px; dos análisis Axe sin infracciones; salto con foco en contenido; aspecto inspeccionado | `extras.json`, `404-*.png` |
+| Rutas inexistentes | Cuatro pruebas con estado 404 y página propia: dirección desconocida, dirección anidada, vista de diseño y sección no publicada | `contracts.json` |
+| Navegación activa | Inicio, Sobre mí y Proyectos conservan `aria-current` correcto bajo la base; no hay peticiones fuera del prefijo en este recorrido | `extras.json` |
+| Seguridad de dependencias | Cuatro alertas moderadas; ninguna alta ni crítica. `npm audit` sale con código 1 | `npm-audit.json` |
+
+No se detectaron errores de JavaScript ni respuestas HTTP fallidas durante los recorridos de las cinco páginas. Hubo un aborto de petición del favicon entre navegaciones consecutivas del arnés; el favicon y los demás archivos responden 200 al verificarlos individualmente. La barra de desarrollo no está en la salida. Se conservaron las pruebas de Escape, foco contenido y restaurado, persistencia/restablecimiento, almacenamiento bloqueado o corrupto, movimiento reducido y fallback sin JavaScript.
+
+Los 18 análisis Axe nuevos incluyen cinco páginas a dos anchos, seis estados de panel/visores y 404 a dos anchos. Persisten los `incomplete` del diálogo cerrado y del contraste SVG/figuras descritos en la revisión histórica; cero infracciones no equivale a conformidad completa. Las simulaciones de pestaña oculta usan eventos/estado controlado, no una sesión real prolongada en segundo plano.
+
+### Pendientes vigentes por gravedad
+
+| ID | Gravedad | Estado actual |
+| --- | --- | --- |
+| P01 | Media | Continúan cuatro paquetes moderados de la cadena Astro/SVGO/css-what. `npm ci` y auditoría repetidos, sin actualizaciones forzadas. Ver `DEPENDENCY_REVIEW.md`. |
+| P02 | Media, anterior | **Resuelto localmente**: dominio confirmado, `site`, base, canonical, URL social y sitemap implementados y comprobados. Su disponibilidad pública se verificará tras desplegar. |
+| P03 | Media | **Pendiente remoto**: seleccionar GitHub Actions como fuente de Pages y revisar protecciones de `main`/`github-pages`; primera ejecución del workflow, HTTPS, cabeceras, caché, compresión, rutas y 404 reales. Nada se cambió en la cuenta. |
+| P04 | Media | Sigue pendiente la revisión con lector de pantalla, otros navegadores y móviles físicos antes de afirmar conformidad WCAG completa. No se instaló Lighthouse ni se inventan puntuaciones o métricas de campo nuevas. |
+| P05 | Baja, anterior | **Resuelto localmente**: imágenes sociales PNG derivadas de capturas existentes autorizadas, con metadatos verificados. |
+| P06 | Baja | La mejora opcional de reservar espacio inicial para la barra conserva el análisis histórico. No se rediseñó su comportamiento ni se repitieron métricas de rendimiento sin necesidad. |
+| P07 | Baja | Robots se publica en `/portfolio/robots.txt`, pero no es el robots autoritativo del host. Los rastreadores lo buscan en `/robots.txt`; registrar el sitemap allí requiere administrar el sitio raíz de la cuenta, o enviarlo en Search Console. No es un bloqueo de rastreo por sí mismo ni autoriza modificar otro repositorio. [Ubicación oficial de robots](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt). |
+
+Astro preview con `trailingSlash: 'always'` puede devolver su 404 propia de validación de barras si se pide una ruta desconocida sin `/` final. La página personalizada se comprobó como archivo `404.html` y como fallback de rutas desconocidas con barra, incluidas rutas profundas. GitHub Pages servirá el archivo de error del artefacto según su plataforma; falta comprobarlo allí tras la primera publicación. Véase [404 en Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site).
+
+**Veredicto vigente: LISTO CON OBSERVACIONES para publicar 0.4.0 cuando el propietario lo decida.** No hay bloqueos locales confirmados del subdirectorio ni se modifica la identidad o el contenido profesional. Los pendientes remotos no se presentan como pruebas ya aprobadas. Los comandos de publicación futura y la configuración necesaria están en README; esta preparación no realizó despliegue.
+
+## Revisión histórica: 0.3.0, antes de configurar GitHub Pages
+
+Fecha: **13.12.2026**. Versión del portafolio: **0.3.0**. Veredicto: **LISTO CON OBSERVACIONES**.
+
+La compilación estática es funcional en el entorno local de producción. No se encontraron problemas críticos o altos confirmados en el alcance revisado. Quedan observaciones de dependencias, SEO dependiente del dominio y validación del alojamiento y de tecnologías de asistencia. No se acredita conformidad completa con WCAG 2.2 AA ni aprobación de Core Web Vitals en producción.
+
+## Alcance y entorno
+
+- Se conservaron Classic Slate, Astro, TypeScript estricto, CSS propio, datos profesionales y funcionalidades. No se instalaron dependencias ni se modificaron versiones, repositorios externos, commits, ramas o despliegues.
+- El árbol de trabajo ya contenía cambios y archivos nuevos al comenzar. La auditoría evalúa ese estado más las correcciones enumeradas aquí; no atribuye todos los cambios existentes a esta revisión.
+- Node **24.21.0**, coincidente con `.nvmrc`; npm **11.19.0**; Astro **7.4.14**; TypeScript **6.0.3**; `@astrojs/check` **0.9.12**.
+- Chrome **159.0.8154.58**, Playwright **1.66.0** precargado en la caché local y Axe **4.10.3**, reutilizado desde `/tmp/portfolio-axe.min.js`. No se añadieron estas herramientas al proyecto.
+- Se sirvió `dist/` con `npm run preview -- --host 127.0.0.1 --port 4322`. Se usó 4322 para distinguir producción del servidor de desarrollo de 4321.
+- Los JSON, scripts, logs y capturas de esta ejecución están en `.audit/final/`, ignorado por Git y fuera de `dist/`. El presente documento conserva los resultados esenciales sin depender de esos archivos temporales. Las pruebas históricas no se contabilizaron como evidencia nueva.
+
+## Hallazgos clasificados por gravedad
+
+| ID | Gravedad | Estado | Hallazgo y acción |
+| --- | --- | --- | --- |
+| A01 | Media | Corregido | El enlace de experiencia apuntaba a `#participacion`, inexistente tras agrupar el caso. `ExperienceSummary.astro` apunta ahora a `#resumen`; se comprobó destino y respuesta HTTP. |
+| A02 | Media | Corregido | El enlace de salto desplazaba la vista, pero el foco no quedaba en `main`. Se añadió `tabindex="-1"` a los destinos `contenido` de las páginas y la vista de desarrollo. Las cinco rutas públicas reciben ahora el foco al activar el salto con teclado. |
+| A03 | Media | Corregido | Los encabezados de Sobre mí no recibían foco al activar los enlaces del índice. `SectionHeading.astro` añade `tabindex="-1"` cuando tiene ID. Se verificaron los seis destinos del índice. No se añaden paradas a Tab. |
+| A04 | Baja | Corregido | Faltaban metadatos Open Graph básicos y `robots.txt`. El layout comparte título y descripción individuales con `og:title` y `og:description`; declara tipo `website` e idioma `es_CL`. `public/robots.txt` permite rastreo sin inventar un dominio o sitemap. |
+| A05 | Baja | Corregido | `src/components/ui/Badge.astro` no tenía referencias en páginas, componentes ni vista de desarrollo. Se eliminó. No se encontraron imports sin uso en la revisión estática de los restantes componentes. |
+| A06 | Baja | Corregido | Discordancia «Separé … y ofrece recorridos» en Riquísimo: se corrigió a «Separé … y ofrecí recorridos», sin cambiar el contenido técnico. |
+| A07 | Baja | Corregido | README sin procedimiento de despliegue estático. Se añadieron instrucciones para publicar únicamente `dist/`, HTTPS, caché, errores 404, cabeceras, dominio y comprobaciones posteriores. |
+| P01 | Media | Pendiente | `npm audit` informa cuatro paquetes afectados de severidad moderada en la cadena Astro → SVGO → css-select/css-what. Requiere seguimiento de una actualización compatible; no se aplicaron downgrades, overrides ni `audit fix --force`. |
+| P02 | Media | Requiere decisión | No hay dominio de producción confirmado. Faltan `site`, canonical, `og:url` y sitemap con origen real. Confirmar dominio y alojamiento, implementar esos elementos y agregar la referencia al sitemap en robots. El SEO básico funciona sin ellos, pero la preparación SEO no está completa. |
+| P03 | Media | Pendiente de entorno | HTTPS, cabeceras, compresión, caché, redirecciones, 404 del proveedor y rendimiento de red reales no pueden aprobarse en un preview local. Verificarlos al elegir el alojamiento y antes de abrir la publicación. |
+| P04 | Media | Limitación de validación | Falta revisión con lectores de pantalla y navegadores/móviles reales distintos de Chrome. Axe deja comprobaciones incompletas que se revisaron parcialmente por DOM, contraste y capturas. No hay evidencia para declarar conformidad WCAG completa. |
+| P05 | Baja | Requiere decisión | Open Graph no incluye imagen: elegir un recurso y documentar su permiso antes de incorporarlo. No se inventó una imagen, una URL pública ni información profesional. |
+| P06 | Baja | Mejora opcional | La aparición inicial de la barra de accesibilidad produce un desplazamiento de diseño medido localmente de aproximadamente 0.041–0.062. Está por debajo de 0.1 en estas muestras; considerar reservar su espacio inicial solo si mediciones posteriores justifican cambiar ese comportamiento. |
+
+## Arquitectura, código y mantenibilidad
+
+La organización separa rutas, layout HTML, componentes, estilos y datos tipados. `BaseLayout`, cabecera, navegación, pie, fichas, enlaces profesionales y componentes de casos se reutilizan. `profile.ts` centraliza los datos personales; `projects.ts` concentra proyectos, evidencias y diagramas. Los filtros compartidos de capturas y tecnologías evitan duplicar esas reglas. Las páginas opcionales exigen publicación y contenido real.
+
+No se encontraron frameworks de interfaz añadidos, dependencias directas sin función o imports innecesarios en el alcance revisado. Astro se usa para construir; `@astrojs/check` y TypeScript respaldan la validación. `tsconfig.json` extiende la configuración estricta de Astro. Los tres scripts funcionales se concentran en preferencias/panel, índice y galería; no hay hidratación de un framework.
+
+Se conserva la composición repetida del marco en las rutas: es pequeña y explícita, y no justifica una refactorización de arquitectura en esta auditoría. `projects.ts` es extenso por sus datos editoriales; dividirlo sería una decisión futura de mantenimiento. Los archivos opcionales y la vista de desarrollo tienen un propósito documentado, por lo que no se trataron como obsoletos.
+
+## Diseño, responsive y navegación
+
+Las cinco rutas se probaron a **320, 375, 420, 600, 768, 860, 1024, 1366 y 1920 px**, con altura de 900 px: **45 combinaciones sin desbordamiento horizontal del documento**. Se añadieron **20 comprobaciones con texto al 200 %** a 320, 768, 1366 y 1920 px, también sin desbordamiento. La inspección visual de capturas de cada página a 320 y 1920 px conserva paleta, bordes rectangulares, jerarquía y espaciado Classic Slate.
+
+La navegación usa dos columnas o una columna en el ancho menor. El índice móvil está en un `details`; el índice de escritorio se oculta en móvil. Las barras laterales pasan al flujo cuando no caben en altura: Riquísimo permanece en flujo a 1366×900 y puede usar sticky a 1920×900; Sobre mí y los casos más cortos usan sticky cuando caben. Los diagramas presentan relaciones equivalentes en HTML en contenedores estrechos.
+
+El control de accesibilidad conserva su posición exterior a 1920 px y cambia a barra superior cuando falta margen. Se verificaron expansión hacia la derecha manteniendo la coordenada izquierda, contracción tras retirar el puntero, expansión por foco y adaptación al texto al 200 %. El foco o el diálogo abierto conservan la expansión deliberadamente. El icono local sigue midiendo 24 px y usa `currentColor`; el botón mide 44×44 px a escala original.
+
+## Accesibilidad y flujos críticos
+
+### Automatización con Axe
+
+Se ejecutó Axe sobre las cinco páginas a 320 y 1920 px, con etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa`: **10 análisis, sin infracciones detectadas**. Se añadieron **6 análisis sin infracciones**: panel de accesibilidad abierto en escritorio, panel con alto contraste y texto al 200 %, panel a 320 px con texto al 200 %, y los tres visores de imágenes abiertos.
+
+Los resultados `incomplete` se conservan en la evidencia; no equivalen a comprobaciones aprobadas:
+
+- `aria-valid-attr-value`: Axe no resuelve el `aria-controls` del botón cuando el diálogo está cerrado. El DOM contiene exactamente un `#accessibility-panel`, y las pruebas de apertura/cierre verifican que ese es el diálogo controlado.
+- `color-contrast`: algunos textos SVG, figuras superpuestas del carrusel y fondos del visor necesitan revisión adicional. Se inspeccionaron estilos y capturas y se calcularon los contrastes de los tokens usados. No se interpreta el resultado automático como una revisión de cada píxel de las capturas.
+
+Contrastes calculados según luminancia relativa: texto principal sobre panel **11.56:1**, texto secundario sobre panel **6.65:1**, texto secundario sobre cabecera elevada **4.74:1**, enlace sobre panel **7.43:1** y texto blanco sobre selección activa **5.05:1**. Las imágenes decorativas tienen alt vacío; las capturas tienen alt descriptivo y dimensiones. Hay un `h1` y un `main` por página pública y no se encontraron IDs duplicados.
+
+### Recorridos de teclado y comprobación guiada en navegador
+
+Se revisaron capturas y estados del DOM al ejecutar secuencias explícitas de teclado y puntero en Chrome. Los recorridos están automatizados con Playwright; no se presentan como una sesión humana con tecnología de asistencia.
+
+- **219 paradas de teclado** en diez recorridos de las cinco páginas a 320 y 1366 px: foco visible, dentro de la ventana y sin controles cubiertos en la comprobación del centro de su caja. Se verificó el salto al contenido con foco real en el destino.
+- El panel abre con Enter, enfoca Cerrar, contiene Tab y Mayús+Tab, cierra con Escape, actualiza `aria-expanded` y devuelve el foco al botón exterior.
+- Tamaño al 200 %, alto contraste, enlaces destacados y movimiento reducido persisten tras recargar. Restablecer elimina la clave guardada, devuelve los valores originales y sigue respetando movimiento reducido del sistema. El almacenamiento corrupto vuelve a valores seguros; el almacenamiento bloqueado permite aplicar opciones durante la visita e informa del fallo de guardado.
+- Los tres visores abren desde Ampliar imagen, contienen el foco y lo devuelven al enlace al cerrar con Escape. Los indicadores, flechas, Inicio y Fin cambian las capturas y mantienen un único slide activo sin `inert`.
+- En ambos carruseles múltiples se comprobaron **18 condiciones** de avance y pausa: intervalo de diez segundos, hover, foco, Pausar, Reproducir, fuera de pantalla, visor abierto y evento de pestaña oculta. Se usó reloj controlado; la pestaña oculta se simuló con `document.hidden` y `visibilitychange`, sin acreditar suspensión real del navegador en segundo plano.
+- Una comprobación adicional con reloj real esperó 10.5 segundos en Riquísimo y observó el avance de «Punto de venta» a «Modo fácil», sin interacción durante el intervalo.
+- Movimiento reducido desactiva rotación y transiciones. Retirarlo exige reactivar la reproducción expresamente. La navegación manual detiene autoplay. Los anuncios de los avances automáticos se desactivan en el contador mientras rota.
+- Sin JavaScript permanece el contenido y los enlaces a las diez capturas de Riquísimo; los controles que dependen de scripts no se muestran.
+
+La referencia normativa consultada para la pausa es [WCAG 2.2, criterio 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html). Para objetivos de puntero se consultó [2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html): el mínimo AA es 24 CSS px o las excepciones previstas, no 44 px para todos los enlaces. Esta revisión no cubre exhaustivamente todos los criterios A/AA.
+
+## Rendimiento e imágenes
+
+Las 19 capturas son locales. Astro genera **90 variantes WebP** con `srcset`; las imágenes publicadas tienen dimensiones y conservan proporción mediante `contain`. Las fichas usan carga diferida; la primera imagen de cada galería es eager y las restantes lazy. La versión ampliada se asigna al abrir el visor. No se agregaron imágenes, fuentes remotas ni servicios de terceros.
+
+Se midieron diez cargas nuevas en Chrome, con contextos independientes, a 375 y 1366 px. Sin limitación artificial de red/CPU, se esperó `networkidle` y 1.2 s adicionales. Son observaciones de laboratorio local, no puntuaciones Lighthouse ni percentiles de usuarios:
+
+| Ruta | LCP 375 px | LCP 1366 px | Recursos codificados 375 / 1366 px, sin HTML |
+| --- | --- | --- | --- |
+| `/` | 212 ms | 148 ms | 54,658 / 54,658 bytes |
+| `/sobre-mi/` | 64 ms | 68 ms | 8,399 / 8,399 bytes |
+| `/proyectos/riquisimo/` | 104 ms | 116 ms | 127,632 / 264,680 bytes |
+| `/proyectos/ferreteria-tuperno/` | 84 ms | 120 ms | 27,010 / 41,826 bytes |
+| `/proyectos/retro-terminal/` | 96 ms | 116 ms | 102,612 / 162,280 bytes |
+
+El observador de desplazamientos registró una suma sin interacción reciente de **0.06243** en móvil y **0.04113** en escritorio; no es una medición de campo del CLS de toda una sesión. La barra inicialmente oculta explica el desplazamiento común observado. La cuadrícula del carrusel reserva la altura de sus pies para evitar saltos entre capturas.
+
+Los módulos externos de accesibilidad suman aproximadamente **3.7 KB sin comprimir**; la galería añade unos **3.7 KB**, y el índice usa aproximadamente **1.1 KB** en línea en las páginas que lo necesitan. El CSS externo total de un caso es de unos **20.4 KB**, más estilos en línea. La cobertura inicial deja reglas sin ejecutar para diálogos, estados, otras resoluciones y contenido oculto; no se eliminaron como si fueran código muerto. No hay bibliotecas de interfaz descargadas por el visitante.
+
+**Lighthouse no estaba instalado** entre las herramientas disponibles y no se añadieron dependencias para obtenerlo. No se publica una puntuación. Tampoco hay datos suficientes de INP ni mediciones de campo/CrUX para aprobar Core Web Vitals; repetir en el alojamiento real.
+
+## SEO, rutas y recursos
+
+Las cinco páginas tienen títulos y descripciones individuales, `lang="es"`, favicon SVG local, semántica de navegación y Open Graph básico. Los destinos internos corresponden al contenido existente. No hay enlaces vacíos de contacto, CV o certificaciones.
+
+Se verificaron **76 destinos locales únicos** de enlaces y recursos del DOM, incluyendo sus anclas: todos respondieron 200 y las anclas existían después de A01. Se consultaron **38 enlaces externos únicos mediante HEAD sin autenticación**: todos respondieron 200 durante la auditoría. Los recursos principales de versión y tecnologías se contrastaron además en modo de solo lectura con GitHub. Un estado 200 no prueba por sí solo la veracidad editorial del archivo.
+
+Se solicitaron los **132 archivos de `dist/`**: todos respondieron 200. Las cinco rutas públicas son:
+
+| Ruta | HTTP | Astro dev toolbar | Errores JS/HTTP en la matriz |
+| --- | --- | --- | --- |
+| `/` | 200 | Ausente | Ninguno |
+| `/sobre-mi/` | 200 | Ausente | Ninguno |
+| `/proyectos/riquisimo/` | 200 | Ausente | Ninguno |
+| `/proyectos/ferreteria-tuperno/` | 200 | Ausente | Ninguno |
+| `/proyectos/retro-terminal/` | 200 | Ausente | Ninguno |
+
+`/__design-system`, `/historial/`, `/entorno/`, `/acerca/`, una entrada no publicada de bitácora y una ruta inexistente devolvieron **404** en preview. La generación de secciones opcionales sigue condicionada a contenido y `published: true`. Canonical, sitemap, URL social e imagen social quedan delimitados en P02/P05.
+
+## Seguridad, privacidad y contenido profesional
+
+`npm audit --json` volvió a registrar **4 paquetes con alertas moderadas**, **0 altas** y **0 críticas**; su código de salida es 1, no un éxito de seguridad. Se reutiliza el análisis de exposición de [DEPENDENCY_REVIEW.md](DEPENDENCY_REVIEW.md): son dependencias de construcción ligadas a SVGO/css-what, no un servidor incluido en `dist/`. El sitio estático no acepta selectores ni SVG de visitantes. Esto reduce la exposición observada sin eliminar el aviso. [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) describe uno de los problemas y su corrección en css-what 8.1.0; los otros avisos de la misma cadena constan en el informe de npm y en la revisión de dependencias. La sugerencia automática implicaba bajar Astro a 5.15.9, por lo que no se aplicó.
+
+Un escaneo por patrones de claves privadas, tokens GitHub, AWS, Google y asignaciones literales de contraseñas/secretos en fuentes y artefactos de texto no encontró coincidencias. No hay `.env` ni source maps en `dist/`. No es una auditoría forense del historial Git ni garantiza detectar cualquier secreto posible. Los enlaces externos publicados son HTTPS y no utilizan `target="_blank"`; no se añadió una apertura de ventanas que requiera cambiar `rel`.
+
+Se inspeccionaron visualmente las **19 capturas**, en hojas de contacto y ampliando las pantallas de administración/pedidos. No se observaron contraseñas, tokens, claves, documentos de identidad o datos bancarios completos. Riquísimo muestra nombres de pila, correos de cuentas demo y montos; los textos de los casos y el registro de recursos los identifican como demostración. Tuperno contiene identidad y reclamos comerciales dentro de su captura; no se trasladan a resultados profesionales. Retro Terminal muestra usuario/rutas de demostración. La revisión visual no sustituye verificar con el propietario la procedencia de cada dato ni una revisión forense de las imágenes.
+
+Las páginas no hacen peticiones externas al cargar en las diez muestras de rendimiento. No se encontraron analítica, fuentes remotas, formularios de captura de datos ni cookies del sitio. La única persistencia funcional observada es la preferencia de accesibilidad en `localStorage`, que Restablecer elimina. El alojamiento futuro puede añadir registros o servicios y necesitará su propia revisión.
+
+Se revisó la coherencia entre inicio, experiencia y Sobre mí: se mantiene «egresado», Práctica Profesional I, autoría documentada y preparación de PL-300 sin presentarla como certificación obtenida. Las tecnologías se comparten desde los datos; no se añadieron métricas, experiencia o enlaces inferidos. Las repeticiones de nombre y resumen sirven a la portada y al caso y no justifican eliminar información contextual.
+
+Se contrastaron de nuevo fuentes puntuales fijadas por commit: [VERSION de Retro Terminal](https://github.com/lucianoVillanuevaR/retro-terminal/blob/283b0da8975be658b426ab7b63bc29fac6c6ec66/VERSION), que sigue documentando `1.0.0-rc.1`; [manifiesto de Tuperno](https://github.com/lucianoVillanuevaR/tuperno-landing-page/blob/404da3e96d3698a9e52eb859e04a75582a314b95/landing-v1/package.json), con Astro/Tailwind; y [manifiesto de Riquísimo](https://github.com/lucianoVillanuevaR/gestion-pedidos-accesible/blob/b51a1974ff1cd65ece679c360a96aac8348b69fb/frontend/package.json), con React/TypeScript y pruebas declaradas. No se ejecutaron esas pruebas externas ni se auditó de nuevo la totalidad de su código. Los diagramas se cotejaron con los datos y referencias ya registrados en [PROJECT_CASE_STUDIES.md](PROJECT_CASE_STUDIES.md); las capturas y licencias, con [ASSETS.md](design/ASSETS.md). Los distintos commits de análisis y de capturas permanecen distinguidos.
+
+## Pruebas ejecutadas y reproducción
+
+| Comprobación | Resultado | Evidencia local |
+| --- | --- | --- |
+| `npm run validate` | Diagnósticos sin errores, warnings ni hints; build correcto | `.audit/final/validate.log` |
+| `npm run build`, ejecución adicional | Generación estática correcta, cinco páginas | `.audit/final/build.log` |
+| Matriz responsive, Axe, salto, enlaces y consola | 65 combinaciones; 10 análisis; sin fallos confirmados al finalizar | `browser.cjs`, `browser.json` |
+| Panel, preferencias, visores, movimiento y fallback | 15 comprobaciones y 6 análisis Axe sin infracciones | `interactions.cjs`, `interactions.json` |
+| Teclado y temporización de carruseles | 219 paradas; 18 condiciones con reloj controlado | `flows.cjs`, `flows.json` |
+| Intervalo real de reproducción | Avance de Riquísimo tras esperar 10.5 segundos | `realtime.cjs`, `realtime.json` |
+| DOM, IDs y resultados incompletos de Axe | Sin IDs duplicados; revisión de excepciones registrada | `structure.cjs`, `structure.json` |
+| Rendimiento local, recursos y cobertura inicial | Diez cargas; sin recursos externos | `performance.cjs`, `performance.json` |
+| Enlaces externos | 38 respuestas 200 sin autenticación | `external.py`, `external.json` |
+| Todos los archivos y rutas excluidas | 132 respuestas 200; seis 404 esperados | `routes.json` |
+| Dependencias y patrones de secretos | Cuatro moderadas; sin patrones de secretos detectados | `npm-audit.json`, `security.json` |
+
+Para repetir las comprobaciones del proyecto: `nvm use`, `npm run validate`, `npm run build` y `npm run preview -- --host 127.0.0.1 --port 4322`. Los scripts locales de navegador requieren el Playwright precargado y el archivo Axe indicados arriba; no forman una suite portable instalada en el repositorio. Las capturas `home-*`, `sobre-mi-*`, nombres de proyecto y `accessibility-*` registran la revisión visual. Las primeras ejecuciones de los scripts se ajustaron para esperar los eventos asíncronos de cierre/media y para controlar foco/reloj correctamente; no se confundieron fallos del arnés con defectos del sitio.
+
+## Límites y decisión final
+
+La revisión cubre el estado local y Chrome, con viewports simulados, capturas inspeccionadas y secuencias de teclado/puntero automatizadas. No cubre una sesión humana con lector de pantalla, Safari/Firefox, móviles físicos, el historial completo de secretos, una nueva auditoría integral de los repositorios fuente ni un alojamiento de producción. Las métricas no representan usuarios reales. Los avisos incompletos de Axe y los pendientes no se convierten en resultados aprobados.
+
+**LISTO CON OBSERVACIONES** para preparar su publicación estática. No se identificó un fallo funcional bloqueante en las rutas auditadas. Antes de completar la configuración pública, resolver P02/P03 con el dominio y proveedor reales; mantener el seguimiento P01 y ampliar la validación P04 antes de afirmar conformidad de accesibilidad. No se realizó publicación, commit, push ni merge.

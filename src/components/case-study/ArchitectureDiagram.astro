@@ -1,0 +1,46 @@
+---
+import type { ArchitectureDiagram } from '../../content/projects';
+interface Props { diagram: ArchitectureDiagram; id: string }
+const { diagram, id } = Astro.props;
+const height = Math.max(...diagram.nodes.map((node) => node.y)) + 85;
+const nodeTitle = (id: string) => diagram.nodes.find((node) => node.id === id)?.title;
+---
+<figure>
+  <svg viewBox={`0 0 ${diagram.width ?? 640} ${height}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}>
+    <title id={`${id}-title`}>Relaciones entre componentes</title>
+    <desc id={`${id}-description`}>{diagram.edges.map((edge) => `${nodeTitle(edge.from)} → ${nodeTitle(edge.to)}: ${edge.label}.`).join(' ')}</desc>
+    <defs><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" /></marker></defs>
+    <g aria-hidden="true">
+      {diagram.edges.map((edge) => <path class="connector" d={edge.path} marker-end={`url(#${id}-arrow)`} />)}
+      {diagram.edges.map((edge) => <text class="edge-label" x={edge.x} y={edge.y} text-anchor="middle">{edge.label}</text>)}
+      {diagram.nodes.map((node) => <g transform={`translate(${node.x} ${node.y})`}>
+        <rect width="230" height="68" />
+        <text x="115" y="26" text-anchor="middle" class="node-title">{node.title}</text>
+        <text x="115" y="49" text-anchor="middle" class="node-description">{node.description}</text>
+      </g>)}
+    </g>
+  </svg>
+  <dl class="compact-relations" aria-label="Relaciones entre componentes">
+    {diagram.edges.map((edge) => <div><dt>{nodeTitle(edge.from)} <span aria-hidden="true">→</span> <span class="sr-only">hacia</span> {nodeTitle(edge.to)}</dt><dd>{edge.label}</dd></div>)}
+  </dl>
+  <figcaption>{diagram.caption}</figcaption>
+</figure>
+<style>
+  figure { container-type: inline-size; margin: 1rem 0; padding: 0.75rem; border: var(--line-thin); background: var(--color-inner); }
+  svg { width: 100%; height: auto; }
+  rect { fill: var(--color-surface); stroke: var(--color-border-light); }
+  marker path { fill: var(--color-accent); }
+  .connector { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+  text { fill: var(--color-text); font-family: var(--font-heading); }
+  .node-title { font-size: 17px; font-weight: bold; }
+  .node-description { fill: var(--color-muted); font-size: 13px; }
+  .edge-label { font-size: 14px; paint-order: stroke; stroke: var(--color-inner); stroke-width: 6px; stroke-linejoin: round; }
+  figcaption { margin-top: 0.75rem; color: var(--color-muted); font-size: 0.8rem; line-height: 1.6; }
+  .compact-relations { display: none; margin: 0; }
+  .compact-relations > div { margin-bottom: 0.8rem; padding-left: 0.75rem; border-left: 2px solid var(--color-accent); }
+  dt { font-family: var(--font-heading); font-weight: bold; }
+  dt span { color: var(--color-accent); }
+  dd { margin: 0.2rem 0 0; color: var(--color-muted); font-size: 0.8rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @container (max-width: 540px) { svg { display: none; } .compact-relations { display: block; } }
+</style>

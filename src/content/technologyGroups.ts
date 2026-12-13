@@ -4,10 +4,12 @@ export interface TechnologyGroup {
 }
 
 const categories = [
-  { title: 'Lenguajes y shells', items: ['TypeScript', 'Python', 'Shell', 'Fish'] },
-  { title: 'Interfaz', items: ['React', 'Astro', 'Tailwind CSS'] },
-  { title: 'Servidor y datos', items: ['Node.js', 'Express', 'PostgreSQL', 'Prisma'] },
-  { title: 'Herramientas', items: ['Git', 'Starship'] },
+  { title: 'Lenguajes', items: ['JavaScript', 'TypeScript', 'Python', 'SQL'] },
+  { title: 'Desarrollo frontend', items: ['HTML', 'CSS', 'React', 'Astro', 'Tailwind CSS'] },
+  { title: 'Desarrollo backend', items: ['Node.js', 'Express', 'Prisma'] },
+  { title: 'Bases de datos', items: ['PostgreSQL'] },
+  { title: 'Infraestructura y herramientas', items: ['Git', 'Docker', 'Nginx', 'MinIO'] },
+  { title: 'Linux y automatización', items: ['Shell', 'Fish', 'Starship'] },
 ] as const;
 
 export function groupTechnologies(technologies: readonly string[]): TechnologyGroup[] {

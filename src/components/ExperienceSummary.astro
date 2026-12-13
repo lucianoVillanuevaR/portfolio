@@ -1,0 +1,20 @@
+---
+import { withBase } from '../utils/paths';
+import { profile } from '../content/profile';
+---
+<div class="experience-box">
+  <p class="box-label">{profile.experience.type}</p>
+  <h3>{profile.experience.project}</h3>
+  <p class="description">{profile.experience.description}</p>
+  <ul>{profile.experience.highlights.map((item) => <li>{item}</li>)}</ul>
+  <a href={withBase(`/proyectos/${profile.experience.projectSlug}/#resumen`)}>Ver experiencia y proyecto <span aria-hidden="true">»</span></a>
+</div>
+<style>
+  .experience-box { padding: 1rem; border: var(--line-thin); background: var(--color-surface); }
+  .box-label { margin: 0 0 0.35rem; color: var(--color-muted); font-size: 0.82rem; }
+  h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+  .description { max-width: 65ch; margin-bottom: 0.65rem; }
+  ul { margin: 0 0 0.7rem; padding-left: 1.2rem; color: var(--color-muted); }
+  li + li { margin-top: 0.2rem; }
+  a { display: inline-block; padding-block: 0.2rem; font-size: 0.85rem; }
+</style>

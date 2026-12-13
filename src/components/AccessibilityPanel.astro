@@ -1,0 +1,161 @@
+<div class="accessibility-tools" data-accessibility-tools hidden>
+  <button class="accessibility-trigger" type="button" aria-label="Opciones de accesibilidad" aria-haspopup="dialog" aria-controls="accessibility-panel" aria-expanded="false" data-accessibility-trigger>
+    <svg class="accessibility-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="7" r="1.5" />
+      <path d="m6 10 6 1 6-1M12 11v3m-3 4 3-4 3 4" />
+    </svg>
+    <span aria-hidden="true">Accesibilidad</span>
+  </button>
+  <dialog id="accessibility-panel" class="accessibility-panel" aria-labelledby="accessibility-title" aria-describedby="accessibility-description">
+    <header>
+      <h2 id="accessibility-title">Accesibilidad</h2>
+      <button type="button" data-accessibility-close autofocus aria-label="Cerrar opciones de accesibilidad">Cerrar <span aria-hidden="true">×</span></button>
+    </header>
+    <div class="panel-body">
+      <p id="accessibility-description">Ajusta la presentación del sitio. Las preferencias se guardan en este navegador.</p>
+      <div class="text-control">
+        <label for="accessibility-text-size">Tamaño de texto</label>
+        <select id="accessibility-text-size" name="textSize">
+          <option value="100">Original · 100 %</option>
+          <option value="125">Ampliado · 125 %</option>
+          <option value="150">Grande · 150 %</option>
+          <option value="200">Muy grande · 200 %</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend>Preferencias visuales</legend>
+        <label class="check-control"><input type="checkbox" name="highContrast" /> Alto contraste</label>
+        <label class="check-control"><input type="checkbox" name="highlightLinks" /> Resaltar enlaces</label>
+        <label class="check-control"><input type="checkbox" name="reduceMotion" /> Reducir movimiento</label>
+      </fieldset>
+      <details class="keyboard-help">
+        <summary>Ayuda de teclado</summary>
+        <ul>
+          <li><kbd>Tab</kbd> y <kbd>Mayús</kbd> + <kbd>Tab</kbd>: recorrer los controles.</li>
+          <li><kbd>Enter</kbd> o <kbd>Espacio</kbd>: activar botones y casillas.</li>
+          <li><kbd>Esc</kbd>: cerrar este panel o el visor de imágenes.</li>
+          <li>En los carruseles, usa <kbd>←</kbd> y <kbd>→</kbd> para cambiar de captura; <kbd>Inicio</kbd> y <kbd>Fin</kbd> para ir a los extremos.</li>
+          <li>El primer enlace de cada página permite saltar al contenido.</li>
+        </ul>
+      </details>
+      <button type="button" class="reset" data-accessibility-reset>Restablecer preferencias</button>
+      <p class="preference-status" role="status" aria-live="polite" data-accessibility-status></p>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  [hidden] { display: none !important; }
+  .accessibility-tools { position: sticky; top: 0; z-index: 30; padding: 0.35rem 0.75rem; border-bottom: var(--line-thin); background: var(--color-inner); }
+  .accessibility-tools[data-dock="side"] { position: fixed; top: min(12rem, 35dvh); left: var(--accessibility-left); padding: 0; border: 0; background: transparent; }
+  button, select { min-height: 2.75rem; border: var(--line-thin); border-radius: 0; background: var(--color-inner); color: var(--color-text); font: inherit; }
+  button { padding: 0.5rem 0.7rem; cursor: pointer; }
+  button:hover, summary:hover { background: var(--color-surface-raised); }
+  .accessibility-trigger { display: flex; align-items: center; gap: 0; width: 2.75rem; padding: 0; overflow: hidden; border-color: var(--color-border-light); background: var(--color-surface); transition: width 150ms ease; }
+  .accessibility-trigger .accessibility-icon { flex: 0 0 24px; margin-inline: calc((2.75rem - 26px) / 2); }
+  .accessibility-trigger span { padding-right: 0.8rem; white-space: nowrap; font-family: var(--font-heading); }
+  .accessibility-trigger:is(:focus-visible, [aria-expanded="true"]), .accessibility-tools:focus-within .accessibility-trigger { width: var(--accessibility-expanded-width, 11rem); }
+  @media (hover: hover) { .accessibility-trigger:hover { width: var(--accessibility-expanded-width, 11rem); } }
+  .accessibility-panel { inset: 0; width: min(31rem, calc(100% - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; overflow: auto; border: var(--line-thin); background: var(--color-surface); color: var(--color-text); overflow-wrap: anywhere; }
+  .accessibility-panel::backdrop { background: rgb(0 0 0 / 70%); }
+  header { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 0.85rem; border-bottom: var(--line-thin); background: var(--color-surface-raised); }
+  h2 { margin: 0; font-size: 1.1rem; }
+  .panel-body { padding: 1rem; }
+  p { margin: 0 0 1rem; line-height: 1.6; }
+  .text-control { display: grid; gap: 0.45rem; margin-bottom: 1rem; }
+  select { width: 100%; min-width: 0; padding: 0.45rem; }
+  fieldset { min-width: 0; margin: 0 0 1rem; padding: 0.5rem 0.75rem; border: var(--line-thin); }
+  legend { padding-inline: 0.35rem; font-weight: bold; }
+  .check-control { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding-block: 0.4rem; cursor: pointer; }
+  input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--color-accent); }
+  .keyboard-help { margin-bottom: 1rem; border: var(--line-thin); background: var(--color-inner); }
+  summary { padding: 0.75rem; color: var(--color-accent); cursor: pointer; text-decoration: underline; }
+  ul { padding: 0 1.5rem 0.5rem 2rem; line-height: 1.7; }
+  li + li { margin-top: 0.5rem; }
+  kbd { font-family: var(--font-mono); }
+  .reset { max-width: 100%; }
+  .preference-status { margin: 0.7rem 0 0; font-size: 0.8rem; }
+  .preference-status:empty { display: none; }
+  :global(html.accessibility-modal-open) { overflow: hidden; }
+</style>
+
+<script>
+  import { getAccessibilityPreferences, setAccessibilityPreferences, textSizes } from '../scripts/accessibility';
+
+  const tools = document.querySelector<HTMLElement>('[data-accessibility-tools]')!;
+  const trigger = tools.querySelector<HTMLButtonElement>('[data-accessibility-trigger]')!;
+  const panel = tools.querySelector<HTMLDialogElement>('dialog')!;
+  const close = panel.querySelector<HTMLButtonElement>('[data-accessibility-close]')!;
+  const size = panel.querySelector<HTMLSelectElement>('select')!;
+  const status = panel.querySelector<HTMLElement>('[data-accessibility-status]')!;
+  const checkboxes = [...panel.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  const root = document.documentElement;
+
+  const syncControls = () => {
+    const preferences = getAccessibilityPreferences();
+    size.value = String(preferences.textSize);
+    for (const control of checkboxes) {
+      control.checked = preferences[control.name as 'highContrast' | 'highlightLinks' | 'reduceMotion'];
+    }
+  };
+  const placeTools = () => {
+    const shell = document.querySelector<HTMLElement>('.site-shell');
+    const label = trigger.querySelector('span')!;
+    const icon = trigger.querySelector('.accessibility-icon')!;
+    const expandedWidth = icon.getBoundingClientRect().width
+      + parseFloat(getComputedStyle(icon).marginLeft) + parseFloat(getComputedStyle(icon).marginRight)
+      + label.scrollWidth + 4;
+    tools.style.setProperty('--accessibility-expanded-width', `${expandedWidth}px`);
+    const edge = shell?.getBoundingClientRect().right ?? innerWidth;
+    const side = innerWidth - edge >= expandedWidth + 16;
+    tools.dataset.dock = side ? 'side' : 'inline';
+    tools.style.setProperty('--accessibility-left', `${edge + 8}px`);
+    root.style.setProperty('--accessibility-toolbar-height', side ? '0px' : `${tools.offsetHeight}px`);
+  };
+
+  tools.hidden = false;
+  syncControls();
+  placeTools();
+  // Al cambiar el texto o el ancho del sitio, volver a comprobar el espacio lateral.
+  const shell = document.querySelector('.site-shell');
+  const observer = new ResizeObserver(placeTools);
+  if (shell) observer.observe(shell);
+  observer.observe(trigger);
+  window.addEventListener('resize', placeTools);
+  window.addEventListener('pageshow', placeTools);
+  document.addEventListener('portfolio:accessibility-change', () => { syncControls(); placeTools(); });
+
+  trigger.addEventListener('click', () => {
+    panel.showModal();
+    trigger.setAttribute('aria-expanded', 'true');
+    root.classList.add('accessibility-modal-open');
+    close.focus();
+  });
+  close.addEventListener('click', () => panel.close());
+  panel.addEventListener('close', () => {
+    trigger.setAttribute('aria-expanded', 'false');
+    root.classList.remove('accessibility-modal-open');
+    trigger.focus({ preventScroll: true });
+  });
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const controls = [...panel.querySelectorAll<HTMLElement>('button, select, input, summary')]
+      .filter((control) => control.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1)!;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  panel.addEventListener('change', () => {
+    const next = getAccessibilityPreferences();
+    next.textSize = textSizes.find((value) => value === Number(size.value)) ?? 100;
+    for (const control of checkboxes) next[control.name as 'highContrast' | 'highlightLinks' | 'reduceMotion'] = control.checked;
+    const saved = setAccessibilityPreferences(next);
+    status.textContent = saved ? 'Preferencias guardadas.' : 'Preferencias aplicadas. Este navegador no permite guardarlas.';
+  });
+  panel.querySelector('[data-accessibility-reset]')!.addEventListener('click', () => {
+    const saved = setAccessibilityPreferences(getAccessibilityPreferences(), true);
+    status.textContent = saved ? 'Preferencias restablecidas. Se conserva la preferencia de movimiento del sistema.' : 'Preferencias restablecidas para esta visita.';
+  });
+</script>

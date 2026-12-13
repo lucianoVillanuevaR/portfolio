@@ -1,0 +1,82 @@
+---
+import { withBase } from '../utils/paths';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteShell from '../components/SiteShell.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PrimaryNav from '../components/PrimaryNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import ProfessionalLinks from '../components/ProfessionalLinks.astro';
+import CaseStudyNav from '../components/case-study/CaseStudyNav.astro';
+import { profile, visibleAboutSections, visibleProfessionalLinks } from '../content/profile';
+
+const hasContact = visibleProfessionalLinks.length > 0;
+const contactTitle = 'Contacto y enlaces profesionales';
+const navigation = visibleAboutSections.map(({ id, title }) => ({ id, title }));
+if (hasContact) navigation.push({ id: 'contacto', title: contactTitle });
+---
+
+<BaseLayout title={`Sobre mí | ${profile.name}`} description={`Formación, proyectos, intereses y aprendizaje actual de ${profile.name}.`}>
+  <SiteShell>
+    <SiteHeader />
+    <PrimaryNav />
+    <main id="contenido" tabindex="-1" class="about-page">
+      <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Sobre mí' }]} />
+      <h1>Sobre mí</h1>
+      <div class="about-grid">
+      <div class="about-content">
+        <details class="mobile-index"><summary>En esta página</summary><CaseStudyNav items={navigation} compact /></details>
+        {visibleAboutSections.map((section) => (
+          <section aria-labelledby={section.id} data-case-section>
+            <SectionHeading id={section.id} title={section.title} />
+            <div class="section-body">
+              {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+              {section.entries.length > 0 && <ul class="entries">
+                {section.entries.map((entry) => <li>
+                  <h3>{entry.title}</h3>
+                  <p>{entry.detail}</p>
+                  {entry.evidence && <a href={withBase(entry.evidence.href)}>{entry.evidence.label} »</a>}
+                </li>)}
+              </ul>}
+            </div>
+          </section>
+        ))}
+        {hasContact && <section aria-labelledby="contacto" data-case-section>
+          <SectionHeading id="contacto" title={contactTitle} />
+          <div class="section-body"><ProfessionalLinks /></div>
+        </section>}
+      </div>
+      <aside class="desktop-index" aria-label="Índice de Sobre mí">
+        <div class="sidebar-content" data-case-sidebar><CaseStudyNav items={navigation} /></div>
+      </aside>
+      </div>
+    </main>
+    <SiteFooter />
+  </SiteShell>
+</BaseLayout>
+
+<style>
+  .about-page { padding: 0.9rem; overflow-wrap: anywhere; }
+  h1 { margin-bottom: 1rem; font-size: clamp(1.5rem, 4vw, 1.9rem); }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--sidebar-width); gap: 0.9rem; }
+  .about-content { display: grid; align-content: start; min-width: 0; gap: 1rem; }
+  aside { min-width: 0; }
+  .mobile-index { display: none; border: var(--line-thin); background: var(--color-inner); }
+  .mobile-index summary { padding: 0.7rem; cursor: pointer; background: var(--color-surface-raised); font-family: var(--font-heading); font-weight: bold; }
+  section { min-width: 0; border: var(--line-thin); background: var(--color-surface); }
+  section :global(.section-heading) { margin: 0; border: 0; border-bottom: var(--line-thin); scroll-margin-top: 1rem; }
+  .section-body { padding: 1rem; }
+  p { max-width: 68ch; margin-bottom: 0.8rem; line-height: 1.7; }
+  .section-body > :last-child, li > p:last-child { margin-bottom: 0; }
+  .entries { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+  h3 { margin-bottom: 0.35rem; font-size: 0.9rem; }
+  li p { margin-bottom: 0.35rem; }
+  @media (min-width: 861px) { .sidebar-content.can-stick { position: sticky; top: calc(var(--accessibility-toolbar-height, 0px) + 1rem); } }
+  @media (max-width: 860px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .mobile-index { display: block; }
+    .desktop-index { display: none; }
+  }
+  @media (max-width: 600px) { .about-page { padding: 0.75rem; } .section-body { padding: 0.85rem; } }
+</style>

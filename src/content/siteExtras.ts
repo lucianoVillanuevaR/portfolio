@@ -55,16 +55,3 @@ export const publishedSitePages = sitePages
 
 export const developmentEnvironment: readonly string[] = [];
 export const visibleDevelopmentEnvironment = developmentEnvironment.filter((item) => item.trim().length > 0);
-
-export interface ClassicBadge {
-  top: string;
-  bottom: string;
-  background: `#${string}`;
-}
-
-export const classicBadges: readonly ClassicBadge[] = [
-  { top: 'BUILT WITH', bottom: 'ASTRO', background: '#544069' },
-  { top: 'MADE ON', bottom: 'LINUX', background: '#535D40' },
-  { top: 'POWERED BY', bottom: 'HTML + CSS', background: '#3D526D' },
-  { top: 'INSPIRED BY', bottom: 'OLD WEB', background: '#605442' },
-];

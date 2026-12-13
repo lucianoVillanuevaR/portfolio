@@ -1,0 +1,243 @@
+---
+import { withBase } from '../../utils/paths';
+import { Image, getImage } from 'astro:assets';
+import type { ProjectScreenshot } from '../../content/projects';
+interface Props { screenshots: readonly ProjectScreenshot[]; projectName: string }
+const { screenshots, projectName } = Astro.props;
+const multiple = screenshots.length > 1;
+const first = screenshots[0];
+const counterWidth = `Imagen ${screenshots.length} de ${screenshots.length}`.length;
+const fullImages = await Promise.all(screenshots.map((screenshot) => getImage({
+  src: screenshot.src, width: screenshot.src.width, format: 'webp', quality: 90,
+})));
+const credit = first?.provenance;
+---
+{first && <section class="project-gallery" aria-labelledby="capturas" aria-roledescription={multiple ? 'carrusel' : undefined} data-case-section data-project-gallery style={multiple ? `--gallery-counter-width: ${counterWidth}ch` : undefined}>
+  <h2 id="capturas" tabindex="-1">Evidencia visual</h2>
+  <div class:list={['gallery-stage', { multiple }]} id="gallery-stage" tabindex={multiple ? 0 : undefined} role="group" aria-label={`${projectName}: ${multiple ? 'usa las flechas izquierda y derecha para cambiar de captura' : 'captura del proyecto'}`}>
+    {screenshots.map((screenshot, index) => <figure class:list={['gallery-slide', { 'is-current': index === 0 }]} hidden={index !== 0} inert={index !== 0} aria-hidden={index !== 0} data-slide data-full-src={fullImages[index].src}>
+      <div class="slide-media" style={`aspect-ratio: ${first.src.width} / ${first.src.height}`}>
+        <Image src={screenshot.src} alt={screenshot.alt}
+          widths={[...new Set([480, 800, 1200, screenshot.src.width].filter((width) => width <= screenshot.src.width))]}
+          sizes="(max-width: 860px) calc(100vw - 4rem), 800px" format="webp" quality={85}
+          loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+      </div>
+      <figcaption><h3 data-slide-title>{screenshot.title}</h3><p data-slide-description>{screenshot.description}</p></figcaption>
+    </figure>)}
+  </div>
+  <div class="gallery-toolbar">
+    {multiple && <div class="gallery-navigation" data-navigation hidden>
+      <button type="button" data-previous aria-controls="gallery-stage">Anterior</button>
+      <span class="gallery-counter" role="status" aria-live="polite" aria-atomic="true" data-counter>Imagen 1 de {screenshots.length}</span>
+      <button type="button" data-next aria-controls="gallery-stage">Siguiente</button>
+    </div>}
+    {multiple && <button type="button" data-rotation aria-controls="gallery-stage" aria-describedby="rotation-help" hidden>Pausar</button>}
+    <a class="enlarge" href={fullImages[0].src} data-enlarge aria-haspopup="dialog">Ampliar imagen</a>
+  </div>
+  {multiple && <p id="rotation-help" class="visually-hidden">Cambio automático cada 10 segundos. Se pausa con el cursor, el foco o la vista ampliada. La navegación manual detiene la reproducción hasta que pulses Reproducir. La preferencia de movimiento reducido desactiva la rotación y las transiciones.</p>}
+  {multiple && <div class="gallery-indicators" role="group" aria-label="Seleccionar captura" data-indicators hidden>
+    {screenshots.map((screenshot, index) => <button type="button" data-select={index} aria-controls="gallery-stage"
+      aria-label={`Ver captura ${index + 1}: ${screenshot.title}`} aria-pressed={index === 0} tabindex={index === 0 ? 0 : -1}>{index + 1}</button>)}
+  </div>}
+  {credit?.licenseHref && <p class="gallery-credit"><a href={withBase(credit.licenseHref)}>{credit.credit}</a></p>}
+  <noscript>
+    {multiple && <ul class="static-links" aria-label="Todas las capturas">
+      {screenshots.map((screenshot, index) => <li><a href={fullImages[index].src}>{screenshot.title}</a></li>)}
+    </ul>}
+  </noscript>
+  <dialog class="image-viewer" aria-labelledby="viewer-title" aria-describedby="viewer-description" data-viewer>
+    <div class="viewer-header"><h3 id="viewer-title">{first.title}</h3><button type="button" data-close autofocus>Cerrar (Esc)</button></div>
+    <div class="viewer-media"><img data-viewer-image alt="" decoding="async" /></div>
+    <p id="viewer-description">{first.description}</p>
+    {multiple && <div class="viewer-navigation">
+      <button type="button" data-previous>Anterior</button>
+      <span class="gallery-counter" role="status" aria-live="polite" aria-atomic="true" data-counter>Imagen 1 de {screenshots.length}</span>
+      <button type="button" data-next>Siguiente</button>
+    </div>}
+  </dialog>
+</section>}
+<style>
+  .project-gallery { padding-block: 1.6rem; border-block: var(--line-thin); }
+  h2 { margin: 0 0 1rem; font-size: clamp(1.25rem, 2.3vw, 1.5rem); scroll-margin-top: 1.25rem; }
+  [hidden] { display: none !important; }
+  figure { margin: 0; border: var(--line-thin); background: var(--color-inner); }
+  /* Todas las figuras reservan espacio: el pie más alto fija la altura del grupo. */
+  .gallery-stage.multiple { display: grid; }
+  .multiple .gallery-slide { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 250ms ease, visibility 0s linear 250ms; }
+  .multiple .gallery-slide[hidden] { display: block !important; }
+  .multiple .gallery-slide.is-current { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; z-index: 1; }
+  .slide-media { display: grid; place-items: center; }
+  .slide-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  figcaption { padding: 0.85rem; }
+  h3 { margin: 0 0 0.4rem; font-size: 1rem; line-height: 1.4; }
+  figcaption p, #viewer-description { max-width: 68ch; margin: 0; color: var(--color-muted); font-size: 0.82rem; line-height: 1.6; }
+  .gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; }
+  .gallery-navigation, .viewer-navigation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.6rem; }
+  button, .enlarge { padding: 0.45rem 0.65rem; border: var(--line-thin); border-radius: 0; background: var(--color-inner); color: var(--color-accent); font: inherit; font-size: 0.82rem; cursor: pointer; }
+  button:hover, .enlarge:hover { background: var(--color-surface-raised); color: var(--color-accent-hover); }
+  [data-rotation] { inline-size: 7rem; max-inline-size: 100%; flex-shrink: 0; }
+  button:disabled { color: var(--color-muted); cursor: default; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .gallery-counter { inline-size: var(--gallery-counter-width); max-inline-size: 100%; flex-shrink: 0; text-align: center; font: 0.8rem/1.5 var(--font-mono); }
+  .gallery-indicators { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
+  .gallery-indicators button { min-width: 2rem; }
+  button[aria-pressed="true"] { background: var(--color-selected); color: var(--color-selected-text); border-color: var(--color-accent); }
+  .gallery-credit { margin: 0.75rem 0 0; font-size: 0.75rem; }
+  .static-links { padding-left: 1.25rem; font-size: 0.85rem; }
+  .image-viewer { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: var(--line-thin); border-radius: 0; background: var(--color-inner); color: var(--color-text); }
+  .image-viewer[open] { display: flex; flex-direction: column; gap: 0.75rem; }
+  .image-viewer::backdrop { background: var(--color-page); }
+  .viewer-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .viewer-header h3 { margin: 0; }
+  .viewer-header button { flex-shrink: 0; }
+  .viewer-media { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .viewer-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  :global(html.gallery-modal-open) { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .multiple .gallery-slide { transition: none; }
+  }
+  @media (max-width: 480px) {
+    .gallery-toolbar { align-items: stretch; }
+    .gallery-navigation { width: 100%; justify-content: space-between; gap: 0.25rem; }
+    .image-viewer { padding: 0.65rem; }
+    .viewer-header { align-items: start; gap: 0.5rem; }
+  }
+</style>
+<script>
+  import { isMotionReduced } from '../../scripts/accessibility';
+
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-project-gallery]')) {
+    const slides = [...gallery.querySelectorAll<HTMLElement>('[data-slide]')];
+    const indicators = [...gallery.querySelectorAll<HTMLButtonElement>('[data-select]')];
+    const counters = [...gallery.querySelectorAll<HTMLElement>('[data-counter]')];
+    const enlarge = gallery.querySelector<HTMLAnchorElement>('[data-enlarge]')!;
+    const viewer = gallery.querySelector<HTMLDialogElement>('[data-viewer]')!;
+    const viewerImage = viewer.querySelector<HTMLImageElement>('[data-viewer-image]')!;
+    const viewerTitle = viewer.querySelector<HTMLElement>('#viewer-title')!;
+    const viewerDescription = viewer.querySelector<HTMLElement>('#viewer-description')!;
+    let current = 0;
+    let autoplayEnabled = false;
+    let syncAutoplay = () => {};
+
+    const updateViewer = () => {
+      const slide = slides[current];
+      const image = slide.querySelector<HTMLImageElement>('img')!;
+      viewerImage.src = slide.dataset.fullSrc!;
+      viewerImage.alt = image.alt;
+      viewerImage.width = Number(image.getAttribute('width'));
+      viewerImage.height = Number(image.getAttribute('height'));
+      viewerTitle.textContent = slide.querySelector('[data-slide-title]')!.textContent;
+      viewerDescription.textContent = slide.querySelector('[data-slide-description]')!.textContent;
+    };
+    const select = (index: number, manual = true) => {
+      if (manual) { autoplayEnabled = false; syncAutoplay(); }
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        slide.inert = i !== current;
+        slide.setAttribute('aria-hidden', String(i !== current));
+        slide.classList.toggle('is-current', i === current);
+      });
+      indicators.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === current));
+        button.tabIndex = i === current ? 0 : -1;
+      });
+      for (const counter of counters) counter.textContent = `Imagen ${current + 1} de ${slides.length}`;
+      enlarge.href = slides[current].dataset.fullSrc!;
+      if (viewer.open) updateViewer();
+      syncAutoplay();
+    };
+    for (const control of gallery.querySelectorAll<HTMLElement>('[data-navigation], [data-indicators]')) control.hidden = false;
+    gallery.querySelectorAll('[data-previous]').forEach((button) => button.addEventListener('click', () => select(current - 1)));
+    gallery.querySelectorAll('[data-next]').forEach((button) => button.addEventListener('click', () => select(current + 1)));
+    indicators.forEach((button, index) => button.addEventListener('click', () => select(index)));
+    gallery.addEventListener('keydown', (event) => {
+      if (slides.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+      const destination = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 }[event.key];
+      if (destination === undefined) return;
+      event.preventDefault();
+      select(destination);
+      if (indicators.includes(document.activeElement as HTMLButtonElement)) indicators[current].focus({ preventScroll: true });
+    });
+    enlarge.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof viewer.showModal !== 'function') return;
+      event.preventDefault();
+      updateViewer();
+      viewer.showModal();
+      document.documentElement.classList.add('gallery-modal-open');
+      syncAutoplay();
+    });
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const controls = [...viewer.querySelectorAll<HTMLButtonElement>('button')];
+      const first = controls[0];
+      const last = controls.at(-1)!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    });
+    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      document.documentElement.classList.remove('gallery-modal-open');
+      enlarge.focus({ preventScroll: true });
+      syncAutoplay();
+    });
+
+    if (slides.length > 1) {
+      const rotation = gallery.querySelector<HTMLButtonElement>('[data-rotation]')!;
+      const stage = gallery.querySelector<HTMLElement>('.gallery-stage')!;
+      let hovered = gallery.matches(':hover');
+      let focused = gallery.contains(document.activeElement);
+      let inView = false;
+      let timer: number | undefined;
+      autoplayEnabled = !isMotionReduced();
+
+      const canRotate = () => autoplayEnabled && !isMotionReduced() && inView
+        && !hovered && !focused && !viewer.open && !document.hidden;
+      syncAutoplay = () => {
+        window.clearTimeout(timer);
+        timer = undefined;
+        const running = canRotate();
+        rotation.disabled = isMotionReduced();
+        rotation.textContent = isMotionReduced() ? 'Sin rotación' : autoplayEnabled ? 'Pausar' : 'Reproducir';
+        const label = isMotionReduced() ? 'Sin rotación: reproducción automática desactivada por movimiento reducido'
+          : autoplayEnabled ? 'Pausar reproducción automática' : 'Reproducir capturas automáticamente';
+        rotation.setAttribute('aria-label', label);
+        rotation.title = label;
+        // Los cambios automáticos no interrumpen la lectura del lector de pantalla.
+        for (const counter of counters) counter.setAttribute('aria-live', running && !viewer.contains(counter) ? 'off' : 'polite');
+        if (running) timer = window.setTimeout(() => {
+          timer = undefined;
+          if (canRotate()) select(current + 1, false);
+        }, 10_000);
+      };
+      rotation.hidden = false;
+      rotation.addEventListener('click', () => {
+        if (isMotionReduced()) return;
+        autoplayEnabled = !autoplayEnabled;
+        syncAutoplay();
+      });
+      gallery.addEventListener('mouseenter', () => { hovered = true; syncAutoplay(); });
+      gallery.addEventListener('mouseleave', () => { hovered = false; syncAutoplay(); });
+      gallery.addEventListener('focusin', () => { focused = true; syncAutoplay(); });
+      gallery.addEventListener('focusout', (event) => {
+        focused = event.relatedTarget instanceof Node && gallery.contains(event.relatedTarget);
+        syncAutoplay();
+      });
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting && entry.intersectionRatio > 0;
+        syncAutoplay();
+      }).observe(stage);
+      document.addEventListener('visibilitychange', syncAutoplay);
+      document.addEventListener('portfolio:accessibility-change', () => {
+        if (isMotionReduced()) autoplayEnabled = false;
+        syncAutoplay();
+      });
+      window.addEventListener('pagehide', () => { window.clearTimeout(timer); timer = undefined; });
+      window.addEventListener('pageshow', syncAutoplay);
+      syncAutoplay();
+    }
+  }
+</script>

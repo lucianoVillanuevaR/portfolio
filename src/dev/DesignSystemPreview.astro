@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../utils/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteShell from '../components/SiteShell.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -9,21 +10,23 @@ import TechnologyGroups from '../components/TechnologyGroups.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import ActionLink from '../components/ui/ActionLink.astro';
-import { projects } from '../content/projects';
+import { projects, getProjectTechnologies } from '../content/projects';
 
-const technologies = [...new Set(projects.flatMap((project) => project.stack))];
+import { profile } from '../content/profile';
+
+const technologies = [...new Set(projects.flatMap((project) => getProjectTechnologies(project)))];
 ---
 <BaseLayout title="Sistema de diseño | Vista local" description="Vista local de componentes Classic Slate.">
   <SiteShell>
     <SiteHeader />
     <PrimaryNav />
-    <main id="contenido" class="preview-grid">
+    <main id="contenido" tabindex="-1" class="preview-grid">
       <div class="main-column">
         <p class="preview-label">Vista de prueba · Solo desarrollo</p>
         <section class="pixel-proposal" aria-labelledby="pixel-heading">
           <SectionHeading id="pixel-heading" title="Recursos pixel art · Cabecera" />
           <div class="banner-candidate">
-            <img src="/art/programmer-desk-pixel.svg" width="640" height="288" alt="Escritorio pixel art con dos monitores, código y terminal, teclado, ratón y taza" />
+            <img src={withBase("/art/programmer-desk-pixel.svg")} width="640" height="288" alt="Escritorio pixel art con dos monitores, código y terminal, teclado, ratón y taza" />
             <div class="candidate-identity">
               <p class="candidate-type">Portafolio personal · Informática</p>
               <h3>Luciano Villanueva</h3>
@@ -33,14 +36,14 @@ const technologies = [...new Set(projects.flatMap((project) => project.stack))];
           <p class="proposal-note">Ilustración original aplicada a la cabecera pública. Nombre y subtítulo permanecen como texto HTML.</p>
           <h3 class="icon-heading">Iconografía aplicada · 16 × 16 px</h3>
           <ul class="pixel-icons" aria-label="Iconos pixel art del sitio">
-            <li><img src="/icons/pixel/home.svg" width="16" height="16" alt="" /><span>Inicio</span></li>
-            <li><img src="/icons/pixel/projects.svg" width="16" height="16" alt="" /><span>Proyectos</span></li>
-            <li><img src="/icons/pixel/experience.svg" width="16" height="16" alt="" /><span>Experiencia</span></li>
-            <li><img src="/icons/pixel/terminal.svg" width="16" height="16" alt="" /><span>Terminal</span></li>
-            <li><img src="/icons/pixel/profile.svg" width="16" height="16" alt="" /><span>Perfil</span></li>
-            <li><img src="/icons/pixel/link.svg" width="16" height="16" alt="" /><span>Enlaces</span></li>
-            <li><img src="/icons/pixel/code.svg" width="16" height="16" alt="" /><span>Código</span></li>
-            <li><img src="/icons/pixel/book.svg" width="16" height="16" alt="" /><span>Estudios</span></li>
+            <li><img src={withBase("/icons/pixel/home.svg")} width="16" height="16" alt="" /><span>Inicio</span></li>
+            <li><img src={withBase("/icons/pixel/projects.svg")} width="16" height="16" alt="" /><span>Proyectos</span></li>
+            <li><img src={withBase("/icons/pixel/experience.svg")} width="16" height="16" alt="" /><span>Experiencia</span></li>
+            <li><img src={withBase("/icons/pixel/terminal.svg")} width="16" height="16" alt="" /><span>Terminal</span></li>
+            <li><img src={withBase("/icons/pixel/profile.svg")} width="16" height="16" alt="" /><span>Perfil</span></li>
+            <li><img src={withBase("/icons/pixel/link.svg")} width="16" height="16" alt="" /><span>Enlaces</span></li>
+            <li><img src={withBase("/icons/pixel/code.svg")} width="16" height="16" alt="" /><span>Código</span></li>
+            <li><img src={withBase("/icons/pixel/book.svg")} width="16" height="16" alt="" /><span>Estudios</span></li>
           </ul>
           <p class="proposal-note">Familia pixel art utilizada en navegación, sidebar y favicon.</p>
         </section>
@@ -66,9 +69,9 @@ const technologies = [...new Set(projects.flatMap((project) => project.stack))];
         </section>
       </div>
       <aside class="sidebar" aria-label="Muestras de barra lateral">
-        <SidebarPanel title="Sobre mí"><p>Estudiante de ingeniería y desarrollador de software en formación.</p></SidebarPanel>
+        <SidebarPanel title="Sobre mí"><p>{profile.about}</p></SidebarPanel>
         <SidebarPanel title="Tecnologías"><TechnologyGroups technologies={technologies} /></SidebarPanel>
-        <SidebarPanel title="Capturas"><p>Las fichas reservan espacio para capturas reales de los proyectos.</p></SidebarPanel>
+        <SidebarPanel title="Capturas"><p>Las fichas usan una distribución compacta; las imágenes solo aparecen con capturas reales publicadas.</p></SidebarPanel>
       </aside>
     </main>
     <SiteFooter />

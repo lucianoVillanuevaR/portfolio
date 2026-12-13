@@ -1,0 +1,63 @@
+---
+import type { CaseStudySection } from '../../content/projects';
+import ArchitectureDiagram from './ArchitectureDiagram.astro';
+interface Props {
+  id: string;
+  title: string;
+  section: CaseStudySection;
+  variant?: 'overview' | 'context' | 'features' | 'architecture' | 'decisions' | 'results';
+  documentation?: { title: string; section: CaseStudySection }[];
+}
+const { id, title, section, variant = 'context', documentation = [] } = Astro.props;
+const entries = [section, ...documentation.map((item) => item.section)].flatMap((item) => item.entries ?? []);
+const references = entries.filter((entry) => entry.evidence?.length);
+---
+<section class:list={['case-section', variant]} aria-labelledby={id} data-case-section>
+  <h2 id={id} tabindex="-1">{title}</h2>
+  {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+  {section.diagram && <ArchitectureDiagram diagram={section.diagram} id={`${id}-diagram`} />}
+  {section.entries && section.entries.length > 0 && <div class="entries">
+    {section.entries.map((entry) => <div class="entry"><h3>{entry.title}</h3><p>{entry.body}</p></div>)}
+  </div>}
+  {documentation.map((item) => <details class="documentation">
+    <summary>{item.title}</summary>
+    <div class="documentation-body">
+      {item.section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+      {item.section.entries?.map((entry) => <div class="entry"><h3>{entry.title}</h3><p>{entry.body}</p></div>)}
+    </div>
+  </details>)}
+  {references.length > 0 && <details class="sources">
+    <summary>Fuentes y referencias técnicas</summary>
+    <ul>{references.map((entry) => <li><strong>{entry.title}</strong><ul>
+      {entry.evidence?.map((source) => <li><a href={source.href}>{source.label}</a></li>)}
+    </ul></li>)}</ul>
+  </details>}
+</section>
+<style>
+  .case-section { padding-block: 1.6rem; }
+  .case-section + .case-section { border-top: var(--line-thin); }
+  h2 { margin: 0 0 1rem; font-size: clamp(1.25rem, 2.3vw, 1.5rem); scroll-margin-top: 1.25rem; }
+  h3 { margin: 0 0 0.4rem; font-size: 1rem; line-height: 1.4; }
+  p { max-width: 68ch; margin: 0; line-height: 1.7; }
+  p + p { margin-top: 0.85rem; }
+  .entries { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .features .entries { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .features .entry { padding: 0.85rem; background: var(--color-inner); border: var(--line-thin); }
+  .decisions .entries { gap: 1.4rem; }
+  .decisions .entries > .entry { border-left: 3px solid var(--color-border-light); padding-left: 1rem; }
+  .results .entries { border: var(--line-thin); background: var(--color-inner); padding: 1rem; }
+  .overview { padding-top: 0; }
+  details { margin-top: 1rem; }
+  summary { cursor: pointer; padding: 0.55rem 0.25rem; color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.16em; }
+  summary:hover { color: var(--color-accent-hover); }
+  .documentation { border: var(--line-thin); background: var(--color-inner); }
+  .documentation summary { padding: 0.7rem; font-weight: bold; }
+  .documentation-body { padding: 0 1rem 1rem; }
+  .documentation-body .entry { margin-top: 1rem; }
+  .sources { font-size: 0.8rem; }
+  .sources ul { padding-left: 1.2rem; }
+  .sources > ul { display: grid; gap: 0.8rem; margin-top: 0.5rem; }
+  .sources strong { font-weight: normal; color: var(--color-muted); }
+  .sources li ul { margin-top: 0.25rem; }
+  a { overflow-wrap: anywhere; }
+</style>

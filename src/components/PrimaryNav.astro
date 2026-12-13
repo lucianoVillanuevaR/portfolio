@@ -1,14 +1,15 @@
 ---
+import { withBase } from '../utils/paths';
 const items = [
   { label: 'Inicio', href: '/', icon: 'home' },
   { label: 'Proyectos', href: '/#proyectos', icon: 'projects' },
   { label: 'Experiencia', href: '/#experiencia', icon: 'experience' },
-  { label: 'Sobre mí', href: '/#sobre-mi', icon: 'profile' },
+  { label: 'Sobre mí', href: '/sobre-mi/', icon: 'profile' },
 ];
 const currentPath = Astro.url.pathname;
 ---
 <nav class="primary-nav" aria-label="Navegación principal">
-  <ul>{items.map((item) => <li><a href={item.href} aria-current={currentPath === '/' && item.href === '/' ? 'page' : currentPath.startsWith('/proyectos/') && item.label === 'Proyectos' ? 'location' : undefined}><img src={`/icons/pixel/${item.icon}.svg`} width="16" height="16" alt="" aria-hidden="true" />{item.label}</a></li>)}</ul>
+  <ul>{items.map((item) => <li><a href={withBase(item.href)} aria-current={currentPath.replace(/\/$/, '') === withBase(item.href).replace(/\/$/, '') ? 'page' : currentPath.startsWith(withBase('/proyectos/')) && item.label === 'Proyectos' ? 'location' : undefined}><img src={withBase(`/icons/pixel/${item.icon}.svg`)} width="16" height="16" alt="" aria-hidden="true" />{item.label}</a></li>)}</ul>
 </nav>
 <style>
   .primary-nav { border-bottom: var(--line-thin); background: var(--color-surface-raised); }
@@ -21,4 +22,9 @@ const currentPath = Astro.url.pathname;
   a[aria-current] { background: var(--color-selected); color: var(--color-selected-text); }
   a:focus-visible { outline-offset: -2px; }
   @media (max-width: 600px) { ul { padding-inline: 0; } a { padding-inline: 0.65rem; } }
+  @media (max-width: 420px) {
+    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1px; overflow: visible; background: var(--color-border); }
+    li + li { border-left: 0; }
+    a { height: 100%; padding-block: 0.55rem; background: var(--color-surface-raised); white-space: normal; }
+  }
 </style>

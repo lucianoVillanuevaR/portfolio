@@ -1,21 +1,30 @@
 # Hoja de ruta
 
-## Estado de la versión 0.2.0 — Visual Foundation
+## 0.4.0 — Production Ready
 
-Base visual y técnica aprobada. La portada, las páginas de los tres proyectos y la auditoría están completas. Las fases siguientes incorporarán contenido verificado y prepararán la publicación; no forman parte de esta versión.
+Preparación local completada para `https://lucianovillanuevar.github.io/portfolio/`: Astro con origen y base, rutas y recursos adaptados, canonical y Open Graph, sitemap, robots y página 404 Classic Slate. La versión de `package.json` y del lockfile es 0.4.0, sin cambiar versiones de dependencias.
 
-## Fase 1 — Base técnica
+Se preparó el workflow de GitHub Pages desde `main`, con Node de `.nvmrc`, `npm ci`, validación/build y publicación del artefacto `dist/` solo después de una compilación correcta. El workflow y las comprobaciones del subdirectorio se documentan en `FINAL_AUDIT.md` y README. No se ha ejecutado en GitHub ni se ha publicado el sitio.
 
-Astro, TypeScript estricto y scripts de comprobación. Completada.
+### Pendientes para publicar
 
-## Fase 2 — Identidad visual
+- Revisar los cambios y crear el commit cuando el propietario lo decida; no se hicieron commit, push, merge ni despliegue automáticamente.
+- Seleccionar GitHub Actions como fuente de Pages y verificar las protecciones del entorno para `main`.
+- Tras publicar, revisar rutas, 404, HTTPS, cabeceras, caché, metadatos y funcionamiento en el alojamiento real. Ejecutar Lighthouse.
+- Registrar o enviar el sitemap desde el dominio raíz o Search Console si se desea facilitar su descubrimiento. El robots alojado en `/portfolio/` no sustituye al robots del host; no se modifica otro repositorio.
+- Ampliar la revisión con lectores de pantalla y otros navegadores/dispositivos antes de afirmar conformidad completa WCAG 2.2 AA.
+- Mantener el seguimiento de las cuatro alertas moderadas de construcción descritas en `DEPENDENCY_REVIEW.md`; adoptar una corrección compatible cuando esté disponible, sin downgrades ni overrides forzados.
 
-Classic Slate + Pixel Art + Old Web define la paleta, tipografía de sistema, módulos, componentes y vista local de prueba. Completada en 0.2.0.
+## 0.3.0 — Project Case Studies
 
-## Fase 3 — Portada pública
+Hito local completado: tres casos técnicos con participación confirmada, arquitectura, decisiones y referencias, capturas auténticas autorizadas, galerías con ampliación y pausa, preferencias de accesibilidad y página Sobre mí. Perfil centralizado como egresado y Práctica Profesional I documentada. La auditoría local corrigió enlaces y foco y delimitó los pendientes SEO ahora resueltos en 0.4.0.
 
-Portada compuesta con cabecera, navegación, columnas, fichas de los tres proyectos, módulos laterales y pie. La estructura se revisó en móvil, tablet y escritorio. Completada en 0.2.0 con espacios reservados para capturas reales. No publicar enlaces externos ni CV hasta disponer de sus destinos reales.
+Las fuentes se conservan en `PROJECT_CASE_STUDIES.md`; los permisos, en `design/ASSETS.md`. Los informes históricos de implementación siguen disponibles en `PHASE_CLOSURE.md`, `UX_REVIEW.md` y `CASE_STUDY_REFINEMENT.md`. Ninguno acredita una ejecución de las suites de los repositorios externos.
 
-## Fase 4 — Calidad y publicación
+## 0.2.0 — Visual Foundation
 
-La auditoría técnica está documentada en `docs/PHASE_CLOSURE.md` y completada para 0.2.0. La publicación sigue pendiente: requiere capturas y contenidos reales, un canal de contacto confirmado, revisión manual con tecnologías de asistencia y autorización de despliegue. La entrada de contacto en la navegación se activará cuando exista un destino confirmado.
+Hito histórico completado: Astro y TypeScript estricto, CSS propio, marco, cabecera, navegación, sidebar, pie, fichas y rutas de proyectos con identidad Classic Slate + Pixel Art + Old Web y vista de diseño solo en desarrollo. La revisión técnica inicial se conserva en `PHASE_CLOSURE.md`.
+
+## Contenido opcional futuro
+
+Aprendizajes personales de cada caso, bitácora, historial, entorno y acerca del sitio solo se publicarán con datos reales y `published: true`. LinkedIn, correo y CV siguen ocultos hasta disponer de destinos confirmados. Estas ampliaciones no son requisitos para publicar el contenido real ya disponible, ni autorizan inventar experiencia, certificaciones o métricas.

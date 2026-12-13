@@ -24,7 +24,7 @@ const { entry } = Astro.props;
   <SiteShell>
     <SiteHeader />
     <PrimaryNav />
-    <main id="contenido" class="article-wrap">
+    <main id="contenido" tabindex="-1" class="article-wrap">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Bitácora técnica' }, { label: entry.title }]} />
       <article>
         <header><time datetime={entry.date}>{entry.date}</time><h1>{entry.title}</h1></header>

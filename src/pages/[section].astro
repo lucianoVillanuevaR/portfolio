@@ -25,7 +25,7 @@ const { page } = Astro.props;
   <SiteShell>
     <SiteHeader />
     <PrimaryNav />
-    <main id="contenido" class="page-wrap">
+    <main id="contenido" tabindex="-1" class="page-wrap">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: page.title }]} />
       <section aria-labelledby="page-title">
         <h1 id="page-title">{page.title}</h1>

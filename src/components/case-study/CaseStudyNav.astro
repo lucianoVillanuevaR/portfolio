@@ -1,0 +1,54 @@
+---
+interface Props { items: readonly { id: string; title: string }[]; compact?: boolean }
+const { items, compact = false } = Astro.props;
+---
+<nav aria-label="En esta página" class:list={{ compact }} data-case-nav>
+  <p>En esta página</p>
+  <ul>{items.map((item) => <li><a href={`#${item.id}`}>{item.title}</a></li>)}</ul>
+</nav>
+<style>
+  nav { border: var(--line-thin); background: var(--color-inner); }
+  p { margin: 0; padding: 0.6rem 0.8rem; background: var(--color-surface-raised); font-family: var(--font-heading); font-weight: bold; }
+  ul { display: grid; gap: 0.15rem; margin: 0; padding: 0.5rem; list-style: none; }
+  a { display: block; padding: 0.45rem 0.6rem; border-left: 3px solid transparent; font-size: 0.83rem; }
+  a[aria-current="location"] { background: var(--color-surface); border-left-color: var(--color-accent); color: var(--color-text); }
+  .compact { border: 0; }
+  .compact p { display: none; }
+  .compact ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+</style>
+<script>
+  // Una sola actualización por frame; sin dependencias ni desplazamiento animado.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-case-nav] a')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-case-section]')];
+  const toolbarHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--accessibility-toolbar-height')) || 0;
+  if (links.length && sections.length) {
+    let queued = false;
+    const update = () => {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const activationTop = Math.max(100, toolbarHeight() + 32);
+      const active = atEnd ? sections.at(-1)! : sections.filter((section) => section.getBoundingClientRect().top <= activationTop).at(-1) ?? sections[0];
+      const id = active.querySelector('h2')?.id;
+      for (const link of links) {
+        if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+      queued = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+  const sidebar = document.querySelector<HTMLElement>('[data-case-sidebar]');
+  if (sidebar && 'ResizeObserver' in window) {
+    const fit = () => {
+      sidebar.classList.toggle('can-stick', sidebar.offsetHeight + toolbarHeight() + 32 <= window.innerHeight);
+    };
+    new ResizeObserver(fit).observe(sidebar);
+    const accessibilityTools = document.querySelector('[data-accessibility-tools]');
+    if (accessibilityTools) new ResizeObserver(fit).observe(accessibilityTools);
+    window.addEventListener('resize', fit);
+    fit();
+  }
+</script>
