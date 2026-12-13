@@ -21,16 +21,37 @@ Fuente: extractos de PageSpeed Insights móvil y escritorio aportados por el pro
 
 Los recursos señalados por caché redujeron su transferencia un 11,2 % en móvil y un 25,8 % en escritorio. En móvil, las dos imágenes señaladas pasaron de 63,8 a 52,5 KiB (17,7 % menos): Riquísimo de 40,5 a 32,5 KiB y Tuperno de 23,3 a 20,0 KiB. Los extractos posteriores muestran ambas imágenes con `loading="eager"`, nuevos `srcset/sizes` y variantes de 640 px en móvil. Estas cifras corresponden a los recursos de cada diagnóstico, no al peso total de la página ni a ahorros garantizados. Los ahorros estimados por caché e imágenes no deben sumarse, pues pueden solaparse.
 
+### Puntuaciones y métricas posteriores al despliegue
+
+Fuente adicional: dos capturas de PageSpeed Insights del 13.12.2026 aportadas por el propietario, correspondientes a Inicio en escritorio y móvil. Se registran los valores distinguibles; la resolución de las capturas no permite transcribir con certeza todas las cifras.
+
+| Categoría Lighthouse | Escritorio | Móvil |
+| --- | ---: | ---: |
+| Rendimiento | 100/100 | 99/100 |
+| Accesibilidad | 100/100 | 100/100 |
+| Buenas prácticas | 100/100 | 100/100 |
+| SEO | 100/100 | 100/100 |
+
+| Métrica de laboratorio | Escritorio | Móvil |
+| --- | ---: | ---: |
+| FCP | 0,2 s | No legible con precisión |
+| LCP | 0,2 s | 1,1 s |
+| TBT | 0 ms | 0 ms |
+| CLS | 0,042 | Aprox. 0,06–0,07 |
+| Speed Index | 0,3 s | 0,5 s |
+
+Las cinco métricas aparecen en verde en ambos informes. El CLS de escritorio posterior coincide con el valor previo comunicado; no se reproduce el cero de las muestras locales. El CLS móvil también es distinto de cero. No se atribuye una reducción del CLS público a los cambios sin más evidencia. El valor exacto de FCP y CLS móvil queda pendiente de transcripción desde el informe original. Las puntuaciones corresponden a la página de Inicio y a pruebas de laboratorio, no a todo el sitio ni a datos de usuarios reales.
+
 ### Decisiones y limitaciones
 
-- **LCP y CLS:** no se incluyen esas advertencias en los extractos posteriores. Es compatible con las correcciones locales, pero no demuestra un valor concreto de LCP ni CLS en producción. El CLS cero sigue siendo un resultado de las muestras locales documentadas debajo.
+- **LCP y CLS:** las advertencias no aparecen en los extractos de diagnósticos posteriores, pero ello no implica un CLS cero. Las capturas posteriores permiten registrar las métricas de la tabla anterior; el cero sigue siendo un resultado de las muestras locales documentadas debajo.
 - **Imágenes:** se mantienen las variantes responsivas, los originales y la calidad WebP actual. Las miniaturas móviles de 640 px se muestran en cajas de 343 px CSS; se debe considerar el DPR antes de reducir su resolución. No se justifica sacrificar nitidez para eliminar la estimación restante de 37,4 KiB.
 - **Caché:** GitHub Pages conserva un TTL de 600 s. Se acepta la limitación del proveedor; no se introduce un Service Worker ni se cambia el alojamiento para eliminar esta advertencia.
 - **CSS y red:** se mantienen los 5,1 KiB de CSS bloqueante. No hay candidatos adicionales de preconnect en el extracto de escritorio. El aumento de latencia de ruta crítica, especialmente en escritorio, se registra sin atribuirlo a una regresión del código: se requieren mediciones repetidas y comparables para determinar su causa.
 
 ### Estado y pendientes
 
-**Optimización técnica: lista con observaciones no bloqueantes.** No se recomiendan más cambios de código únicamente para eliminar las advertencias restantes. Queda pendiente registrar las cuatro puntuaciones y FCP, LCP, TBT, CLS y Speed Index posteriores al despliegue en ambos dispositivos, idealmente con los informes completos. Las puntuaciones móviles anteriores (99/100/100/100) y las métricas de escritorio anteriores no se presentan como resultados de esta nueva versión desplegada. No se dispone de métricas de campo ni se declara conformidad WCAG completa.
+**Optimización técnica: lista con observaciones no bloqueantes.** Las puntuaciones posteriores al despliegue quedan registradas (escritorio 100/100/100/100; móvil 99/100/100/100). No se recomiendan más cambios de código únicamente para eliminar las advertencias restantes. Queda pendiente precisar FCP y CLS móvil a partir del informe original y conservar los informes completos si están disponibles. No se dispone de métricas de campo ni se declara conformidad WCAG completa.
 
 Se mantienen como pendientes la validación manual con tecnologías de asistencia, el seguimiento de dependencias y la configuración de Google Search Console e indexación. La versión permanece en **0.4.0**.
 
