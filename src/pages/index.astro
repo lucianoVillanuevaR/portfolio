@@ -1,5 +1,7 @@
 ---
 import { withBase } from '../utils/paths';
+import { getImage } from 'astro:assets';
+import { getProjectThumbnail } from '../utils/projectThumbnail';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteShell from '../components/SiteShell.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -18,9 +20,23 @@ import { visibleDevelopmentEnvironment } from '../content/siteExtras';
 import { profile } from '../content/profile';
 
 const technologies = [...new Set(projects.flatMap((project) => getProjectTechnologies(project)))];
+const criticalImages = await Promise.all(projects
+  .filter((project) => project.slug === 'riquisimo' || project.slug === 'ferreteria-tuperno')
+  .map(async (project) => {
+    const thumbnail = getProjectThumbnail(project);
+    if (!thumbnail) return undefined;
+    return {
+      image: await getImage(thumbnail.options),
+      sizes: thumbnail.options.sizes,
+      media: project.slug === 'riquisimo' ? '(width <= 860px)' : '(width > 860px)',
+    };
+  }));
 ---
 
 <BaseLayout title={`${profile.name} | Portafolio`} description={profile.introduction}>
+  <Fragment slot="head">
+    {criticalImages.map((entry) => entry && <link rel="preload" as="image" type="image/webp" href={entry.image.src} imagesrcset={entry.image.srcSet.attribute} imagesizes={entry.sizes} media={entry.media} fetchpriority="high" />)}
+  </Fragment>
   <SiteShell>
     <SiteHeader />
     <PrimaryNav />
@@ -35,7 +51,7 @@ const technologies = [...new Set(projects.flatMap((project) => getProjectTechnol
         </section>
         <section id="proyectos" class="projects" aria-labelledby="projects-title">
           <SectionHeading id="projects-title" title="Proyectos destacados" />
-          <div class="project-list">{projects.map((project, index) => <ProjectCard project={project} number={index + 1} />)}</div>
+          <div class="project-list">{projects.map((project, index) => <ProjectCard project={project} number={index + 1} eagerImage={project.slug === 'riquisimo' || project.slug === 'ferreteria-tuperno'} />)}</div>
         </section>
         <section id="experiencia" class="experience" aria-labelledby="experience-title">
           <SectionHeading id="experience-title" title="Experiencia" />

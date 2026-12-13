@@ -1,5 +1,84 @@
 # Auditoría técnica final para producción
 
+## Ajuste local de LCP móvil/escritorio y CLS — 0.4.0
+
+**13.12.2026 · Validado localmente, sin commit, push ni despliegue.** Se incorpora la nueva identificación aportada por el propietario: Riquísimo como LCP móvil y Tuperno como LCP de escritorio, y un CLS de aproximadamente 0,042. No se dispone de los informes PSI exportados y no se atribuyen nuevas puntuaciones PSI ni métricas de campo a estos cambios. Este apartado sustituye la política de prioridad solo móvil del ajuste anterior, que se conserva debajo como antecedente.
+
+### Imágenes críticas y prioridad según viewport
+
+- Las portadas de **Riquísimo y Tuperno en Inicio son eager**. Retro Terminal y las miniaturas de la vista de desarrollo conservan lazy; las galerías y sus imágenes secundarias mantienen su política anterior.
+- Inicio declara dos precargas de imagen con medios complementarios: **`(width <= 860px)` para Riquísimo** y **`(width > 860px)` para Tuperno**, conforme al salto de columnas existente. Solo la que coincide con el viewport participa en la precarga con `fetchpriority="high"`. Las etiquetas `img` mantienen prioridad automática; no se asigna high a ambas imágenes ni se usa JavaScript tardío para decidir cuál priorizar.
+- Las opciones de miniatura se comparten entre tarjeta y precarga en `src/utils/projectThumbnail.ts`. `imagesrcset`/`imagesizes` coinciden con `srcset`/`sizes`, evitando solicitar una variante distinta al consumir la precarga. El slot de cabecera del layout solo recibe estas precargas en Inicio.
+- Se conservan WebP al **85 %**, los anchos de variantes ya ajustados, los `sizes` derivados de dimensiones reales y los límites originales de 1920 px en Riquísimo y 1632 px en Tuperno. Las **48 combinaciones** de viewport/DPR del ajuste anterior se repitieron: mismo ancho CSS, variante elegida y número de bytes, con resolución suficiente hasta el límite de cada original. No se recortaron ni ampliaron artificialmente las capturas; sus SHA-256 permanecen idénticos.
+- En **siete contextos nuevos de Chrome**, cubriendo 390, 640, 860, 861, 1366 y 1920 px y dos DPR en 860 px, hubo **una precarga activa** por contexto. CDP registró prioridad inicial **High** para la imagen correspondiente y **Medium** para la otra. La variante crítica se pidió una sola vez; ambos `img` fueron eager y Retro Terminal siguió lazy. Estos resultados verifican descubrimiento/prioridad, no prometen una reducción de tiempo de LCP para todos los visitantes. Se siguió la recomendación de [descubrir y priorizar la imagen LCP](https://web.dev/articles/optimize-lcp).
+
+### Causa de CLS reproducida y corrección
+
+Se observaron eventos `layout-shift` antes de modificar la colocación del panel, en contextos nuevos a 390, 1366 y 1920 px de ancho y 900 px de alto. Cada ancho se probó con carga normal y retrasando los módulos JavaScript 350 ms para separar el primer pintado de su inicialización. La entrada de la barra superior de accesibilidad, inicialmente con `hidden`, modificaba el flujo del documento después del primer pintado. El origen reportado era `BODY`; en escritorio estrecho se reprodujo **0,04113**, consistente con el 0,042 comunicado. Las imágenes ya reservaban dimensiones y no se identificaron como causa de estos eventos.
+
+Un control de diagnóstico que mantuvo la herramienta fuera del flujo eliminó el desplazamiento en las seis cargas; ese control solo se usó en la prueba y **no se aplica al producto**. La corrección real mantiene la misma herramienta y posiciones: `AccessibilityPlacement.astro`, al final del cuerpo, realiza su colocación inicial síncronamente antes del primer pintado observado. El módulo del panel reutiliza esa rutina mediante un evento y hace visibles los controles al terminar de enlazarlos. La franja superior conserva su espacio desde el inicio; en vista exterior sigue siendo fija y fuera del flujo. Sin JavaScript, la herramienta continúa oculta y el contenido permanece disponible.
+
+| Ancho | CLS anterior, normal / módulos retrasados | CLS posterior, normal / módulos retrasados | Posición y altura finales conservadas |
+| --- | --- | --- | --- |
+| 390 px | 0,06243 / 0,06243 | **0 / 0** | Superior, 56,1875 px |
+| 1366 px | 0,04113 / 0,04113 | **0 / 0** | Superior, 56,1875 px |
+| 1920 px | 0 / 0 | **0 / 0** | Exterior, 44 px |
+
+Se corrigió únicamente esta causa demostrada, sin cambiar márgenes, fuentes, cuadrículas ni estilos de las páginas. El cero corresponde a estas **seis cargas locales sin preferencias previamente guardadas**, no a una garantía de CLS cero durante toda una sesión o en campo. Las preferencias, el retorno del foco y el movimiento reducido se verificaron además con los flujos funcionales existentes. Referencia metodológica: [investigar el origen de los desplazamientos antes de corregir CLS](https://web.dev/articles/optimize-cls).
+
+### Regresiones, CSS y caché
+
+`npm run validate` y el build adicional terminaron correctamente: **41 archivos**, cero errores, warnings e hints. Se comprobaron las cinco rutas, **155 archivos con respuesta 200**, 76 destinos internos con sus anclas, canonical, Open Graph, sitemap y robots, y cuatro respuestas 404 propias. La matriz de **65 combinaciones responsive**, incluidas veinte con texto al 200 %, no mostró desbordamientos. Los **16 análisis Axe** no detectaron infracciones; se mantienen sus resultados incompletos y no se declara conformidad WCAG completa. Pasaron 15 comprobaciones de panel/preferencias/visores, 219 paradas de teclado y 18 condiciones de los carruseles con reloj controlado. No se detectaron errores de consola o respuestas HTTP fallidas en los recorridos normales.
+
+**Las hojas CSS se conservaron**, incluidos nombres versionados y tamaños; no hay un beneficio demostrado que justifique cambiar su carga. Sigue documentado el **TTL de 600 segundos (10 minutos)** observado en GitHub Pages, que controla el proveedor incluso para recursos con hash. No se añadieron dependencias, Service Workers, preconnect, analítica, cambios de contenido o rutas. Las únicas precargas nuevas son las dos declaraciones complementarias de LCP descritas arriba, con una sola activa por viewport.
+
+Evidencias locales ignoradas por Git: `.audit/pagespeed-both/cls-before.json`, `cls-control.json`, `cls-after.json`, `priority.json`, `final.json` (48 combinaciones de miniaturas), `browser.json`, `interactions.json`, `flows.json`, `contracts.json`, `validate.log` y `build.log`. La versión continúa en **0.4.0**. Las comprobaciones públicas y una nueva medición PSI quedan para una publicación futura autorizada; no se confunden con los resultados del despliegue anterior.
+
+## Ajuste anterior de PageSpeed Insights móvil — 0.4.0 (antecedente)
+
+**13.12.2026 · Validada localmente, sin commit, push ni despliegue de esta optimización.** Referencia aportada por el propietario: PageSpeed Insights móvil con rendimiento **99/100** y accesibilidad, buenas prácticas y SEO **100/100**, más una observación de **5,1 KiB de CSS bloqueante**. No se recibió un informe exportado ni se ejecutó una nueva medición PSI: esas puntuaciones no se atribuyen a esta compilación. La versión permanece en 0.4.0 y el despliegue público anterior se describe debajo.
+
+### Cambios limitados a las miniaturas de Inicio
+
+- Se midió la caja real de Riquísimo y Tuperno en Chrome: 320,81 px a viewport de 390 px; 342,81 px a 412; 546,03 px a 640; 188,47 px a 641; 148,44 px a 861; 205,48 px a 1024 y 283,88 px a 1920. El `sizes` anterior utilizaba 285 px para todo el escritorio y no descontaba correctamente márgenes, bordes y columnas en otros anchos.
+- `ProjectCard.astro` calcula `sizes` por los mismos saltos de 600/640/860 px y por el límite del marco de Classic Slate. Las expresiones en `rem` conservan la relación con el texto ampliado. Si cambian los márgenes o la cuadrícula, será necesario volver a medir esta declaración.
+- Se añadieron variantes intermedias WebP únicamente para Riquísimo y Tuperno, manteniendo **quality 85**, proporciones, dimensiones HTML y originales. Riquísimo ofrece 160/240/320/400/480/560/640/720/800/960/1120/1280/1664/1920 px; Tuperno usa la misma escala hasta 1280 y termina en su ancho original de 1632 px. No se generan ampliaciones artificiales. La miniatura de Retro Terminal conserva sus variantes y `sizes` anteriores.
+- Inicio pasa una opción explícita a su tarjeta de Riquísimo: solo esa imagen lleva `loading="eager"` y `fetchpriority="high"`. Las otras dos miniaturas continúan lazy; la vista de diseño no recibe prioridad alta. No se alteraron las galerías, sus imágenes secundarias, carruseles, diálogos, contenido ni rutas. La prioridad se aplica a la imagen identificada como LCP por el propietario; no se inventa una mejora temporal de LCP a partir de esta inspección.
+
+### Selección y transferencia medidas antes/después
+
+Se probaron **48 combinaciones** en contextos nuevos, tanto antes como después: viewports de 320, 390, 412, 600, 640, 641, 768, 860, 861, 1024, 1248 y 1920 px, con DPR 1 / 1,75 / 2 / 3. Se registraron `currentSrc`, ancho real, ancho físico del WebP y tamaño del archivo solicitado para las dos imágenes. Los tamaños no proceden de estimaciones de PSI.
+
+| Viewport / DPR | Variante Riquísimo antes → después | Bytes Riquísimo antes → después | Variante Tuperno antes → después | Bytes Tuperno antes → después |
+| --- | --- | --- | --- | --- |
+| 390 / 1 | 480 → 400 px | 21.570 → 15.840 | 480 → 400 px | 13.544 → 10.322 |
+| 412 / 1,75 | 720 → 640 px | 41.434 → 33.242 | 720 → 640 px | 23.848 → 20.498 |
+| 390 / 2 | 720 → 720 px | 41.434 → 41.434 | 720 → 720 px | 23.848 → 23.848 |
+| 861 / 2 | 720 → 320 px | 41.434 → 11.150 | 720 → 320 px | 23.848 → 7.600 |
+| 1024 / 2 | 720 → 480 px | 41.434 → 21.570 | 720 → 480 px | 23.848 → 13.544 |
+| 1920 / 2 | 720 → 640 px | 41.434 → 33.242 | 720 → 640 px | 23.848 → 20.498 |
+| 640 / 3 | 1200 → 1664 px | 86.250 → 139.818 | 1200 → 1632 px | 50.320 → 74.558 |
+
+A 412 px / DPR 1,75 se ahorran **8 KiB en Riquísimo** y **3,27 KiB en Tuperno**, aproximadamente 19,8 % y 14,0 % de esas descargas. No hay ahorro en todas las combinaciones: a 600/640 px con DPR 3 se solicita una imagen mayor para cubrir los píxeles físicos que antes excedían el máximo de 1200 px. A 640 / DPR 3, Tuperno llega al límite de su original de 1632 px frente a unos 1638 px físicos de la caja; se conserva toda la resolución disponible, sin inventar detalle mediante ampliación. Los anchos CSS anteriores y posteriores se mantuvieron iguales y se comprobó resolución suficiente hasta el límite de cada original.
+
+### CSS y caché: revisión sin cambios de política
+
+Las dos hojas externas iniciales conservan exactamente los mismos nombres versionados y tamaños: **9.794 y 4.959 bytes sin comprimir**. Se consultó la respuesta pública con gzip: **2.616 y 1.174 bytes de cuerpo** (3.790 bytes, aproximadamente 3,70 KiB, sin cabeceras). Esta medida tiene un alcance distinto a los 5,1 KiB señalados en PSI y no representa una reducción producida por esta tarea. El CSS está minificado y contiene la presentación inicial, responsive y estados del panel; no se demostró una mejora que justifique dividirlo, duplicarlo en HTML o diferirlo arriesgando contenido sin estilo. **No se modificaron reglas CSS ni el orden o carácter bloqueante de las hojas.**
+
+GitHub Pages devolvió **`Cache-Control: max-age=600`**, es decir, **TTL de 10 minutos**, también para los CSS con nombre versionado. Esa política la controla el alojamiento: el repositorio no puede prometer caché larga/inmutable mediante una configuración propia de cabeceras. Los hashes cambian la URL al cambiar el recurso, pero no amplían su TTL. No se añadieron Service Workers, preconnect, preloads manuales ni servicios externos para eludir esta limitación.
+
+### Verificaciones de esta compilación
+
+- `npm run validate`: **39 archivos, cero errores, warnings e hints**, build correcto. `npm run build`: ejecución adicional correcta.
+- **155 archivos** de la compilación respondieron 200 en preview bajo `/portfolio/`; se comprobaron los `srcset`, las imágenes ampliadas, HTML y CSS sin rutas fuera del prefijo, canonical, Open Graph, sitemap con cinco URLs y robots. Las cuatro rutas inexistentes de control conservaron su 404 propia.
+- **65 combinaciones responsive** en las cinco páginas, incluidas veinte con texto al 200 %, sin desbordamientos. Los 76 destinos internos y sus anclas siguen correctos.
+- **16 análisis Axe nuevos** sin infracciones detectadas: diez sobre las cinco páginas y seis en estados de panel/visores. Se mantienen los resultados incompletos y los límites de accesibilidad ya documentados; no se declara conformidad completa.
+- **15 pruebas funcionales** del panel, preferencias, visores y movimiento reducido sin fallos; **219 paradas de teclado** y **18 condiciones de los carruseles** correctas con reloj controlado. No se cambiaron los scripts de esas funcionalidades.
+- La inspección de los seis HTML generados encontró una sola imagen con prioridad alta, en Inicio y con eager. Las otras miniaturas permanecen lazy. No se detectaron errores de consola o respuestas HTTP fallidas en los recorridos; algunos cambios rápidos de navegación cancelaron solicitudes de imágenes/favicon del arnés, cuyos recursos respondieron correctamente en la comprobación individual.
+- Los SHA-256 de `src/assets/projects/riquisimo/portada.webp` y `src/assets/projects/tuperno/pract1.png` permanecen idénticos a los del inicio de la tarea. No se modificaron licencias, originales, dependencias o versiones.
+
+Evidencias locales, ignoradas por Git: `.audit/pagespeed/before.json`, `after.json`, `comparison.json`, `originals.json`, `css-before.json`, `browser.json`, `interactions.json`, `flows.json`, `contracts.json`, `validate.log` y `build.log`. No se atribuyen los resultados locales al sitio público, que aún sirve la versión anterior a este ajuste. La nueva puntuación PSI deberá comprobarse después de una publicación futura autorizada.
+
 ## Publicación verificada: 0.4.0 — Production Ready
 
 **13.12.2026 · PUBLICADO Y VERIFICADO, con observaciones conocidas.** URL: [https://lucianovillanuevar.github.io/portfolio/](https://lucianovillanuevar.github.io/portfolio/). La versión de `package.json` y del lockfile permanece en **0.4.0**. Esta sección registra resultados públicos reales y prevalece sobre las etapas locales e históricas que siguen.

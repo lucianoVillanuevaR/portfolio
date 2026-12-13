@@ -1,0 +1,28 @@
+<!-- Colocar antes del primer pintado; el módulo habilita la visibilidad al terminar de enlazar los controles. -->
+<script is:inline>
+  (() => {
+    const tools = document.querySelector('[data-accessibility-tools]');
+    const trigger = tools?.querySelector('[data-accessibility-trigger]');
+    if (!(tools instanceof HTMLElement) || !(trigger instanceof HTMLButtonElement)) return;
+    const root = document.documentElement;
+    const place = () => {
+      const shell = document.querySelector('.site-shell');
+      const label = trigger.querySelector('span');
+      const icon = trigger.querySelector('.accessibility-icon');
+      if (!label || !icon) return;
+      const expandedWidth = icon.getBoundingClientRect().width
+        + parseFloat(getComputedStyle(icon).marginLeft) + parseFloat(getComputedStyle(icon).marginRight)
+        + label.scrollWidth + 4;
+      tools.style.setProperty('--accessibility-expanded-width', `${expandedWidth}px`);
+      const edge = shell?.getBoundingClientRect().right ?? innerWidth;
+      const side = innerWidth - edge >= expandedWidth + 16;
+      tools.dataset.dock = side ? 'side' : 'inline';
+      tools.style.setProperty('--accessibility-left', `${edge + 8}px`);
+      root.style.setProperty('--accessibility-toolbar-height', side ? '0px' : `${tools.offsetHeight}px`);
+    };
+    tools.style.visibility = 'hidden';
+    tools.hidden = false;
+    place();
+    document.addEventListener('portfolio:accessibility-place', place);
+  })();
+</script>

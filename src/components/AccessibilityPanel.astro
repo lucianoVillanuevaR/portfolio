@@ -100,18 +100,7 @@
     }
   };
   const placeTools = () => {
-    const shell = document.querySelector<HTMLElement>('.site-shell');
-    const label = trigger.querySelector('span')!;
-    const icon = trigger.querySelector('.accessibility-icon')!;
-    const expandedWidth = icon.getBoundingClientRect().width
-      + parseFloat(getComputedStyle(icon).marginLeft) + parseFloat(getComputedStyle(icon).marginRight)
-      + label.scrollWidth + 4;
-    tools.style.setProperty('--accessibility-expanded-width', `${expandedWidth}px`);
-    const edge = shell?.getBoundingClientRect().right ?? innerWidth;
-    const side = innerWidth - edge >= expandedWidth + 16;
-    tools.dataset.dock = side ? 'side' : 'inline';
-    tools.style.setProperty('--accessibility-left', `${edge + 8}px`);
-    root.style.setProperty('--accessibility-toolbar-height', side ? '0px' : `${tools.offsetHeight}px`);
+    document.dispatchEvent(new Event('portfolio:accessibility-place'));
   };
 
   tools.hidden = false;
@@ -158,4 +147,5 @@
     const saved = setAccessibilityPreferences(getAccessibilityPreferences(), true);
     status.textContent = saved ? 'Preferencias restablecidas. Se conserva la preferencia de movimiento del sistema.' : 'Preferencias restablecidas para esta visita.';
   });
+  tools.style.removeProperty('visibility');
 </script>

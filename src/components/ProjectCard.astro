@@ -2,14 +2,13 @@
 import { withBase } from '../utils/paths';
 import { Image } from 'astro:assets';
 import type { Project } from '../content/projects';
-import { getPublishedScreenshots } from '../content/projects';
-interface Props { project: Project; number?: number }
-const { project, number } = Astro.props;
-const screenshots = getPublishedScreenshots(project);
-const screenshot = screenshots.find((image) => image.cover) ?? screenshots[0];
+import { getProjectThumbnail } from '../utils/projectThumbnail';
+interface Props { project: Project; number?: number; eagerImage?: boolean }
+const { project, number, eagerImage = false } = Astro.props;
+const thumbnail = getProjectThumbnail(project);
 ---
-<article class:list={['project-card', { 'has-media': screenshot }]}>
-  {screenshot && <a class="project-image" href={withBase(`/proyectos/${project.slug}/`)} aria-label={`Ver caso de estudio de ${project.name}`}><Image src={screenshot.src} alt={screenshot.alt} widths={[240, 480, 720, 1200].filter((width) => width <= screenshot.src.width)} sizes="(max-width: 640px) calc(100vw - 4rem), (max-width: 860px) 35vw, 285px" format="webp" quality={85} loading="lazy" decoding="async" /></a>}
+<article class:list={['project-card', { 'has-media': thumbnail }]}>
+  {thumbnail && <a class="project-image" href={withBase(`/proyectos/${project.slug}/`)} aria-label={`Ver caso de estudio de ${project.name}`}><Image {...thumbnail.options} alt={thumbnail.screenshot.alt} loading={eagerImage ? 'eager' : 'lazy'} decoding="async" /></a>}
   <div class="project-copy">
     <p class="category">{number && <span class="number" aria-hidden="true">{String(number).padStart(2, '0')} / </span>}{project.category}</p>
     <h3><a href={withBase(`/proyectos/${project.slug}/`)}>{project.name}</a></h3>
