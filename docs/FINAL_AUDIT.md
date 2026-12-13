@@ -1,5 +1,39 @@
 # Auditoría técnica final para producción
 
+## Verificación PSI posterior al despliegue de optimizaciones — 0.4.0
+
+**13.12.2026 · Despliegue confirmado; diagnósticos PSI de producción revisados.** URL: [Inicio](https://lucianovillanuevar.github.io/portfolio/). El commit [8de19db](https://github.com/lucianoVillanuevaR/portfolio/commit/8de19dbbe0bd1b743e326746b6634bcb79edcad9) incorporó los ajustes descritos en el apartado siguiente a `main`. La [ejecución 49139478248 de GitHub Actions](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49139478248) terminó correctamente en los jobs `build` y `deploy`. Los apartados locales anteriores se conservan como antecedentes históricos.
+
+### Comparación de diagnósticos de laboratorio
+
+Fuente: extractos de PageSpeed Insights móvil y escritorio aportados por el propietario, antes y después de la publicación. No se dispone de los informes completos exportados ni se ejecutó una medición independiente para este registro.
+
+| Indicador | Móvil antes | Móvil después | Escritorio antes | Escritorio después |
+| --- | ---: | ---: | ---: | ---: |
+| Transferencia de recursos señalados por caché | 98 KiB | 87 KiB | 62 KiB | 46 KiB |
+| Ahorro potencial por caché | 90 KiB | 80 KiB | 57 KiB | 42 KiB |
+| Transferencia de imágenes señaladas por PSI | 63,8 KiB | 52,5 KiB | 21,1 KiB | No reportado |
+| Ahorro potencial en imágenes | 49,3 KiB | 37,4 KiB | 14,6 KiB | No reportado |
+| Ahorro estimado por CSS bloqueante | 130 ms | 130 ms | 0 ms | 0 ms |
+| Latencia máxima de ruta crítica | 258 ms | 267 ms | 97 ms | 280 ms |
+| Advertencia de descubrimiento LCP | Presente | No reportada | Presente | No reportada |
+| Advertencia de cambios de diseño (CLS) | No consta | No reportada | Presente | No reportada |
+
+Los recursos señalados por caché redujeron su transferencia un 11,2 % en móvil y un 25,8 % en escritorio. En móvil, las dos imágenes señaladas pasaron de 63,8 a 52,5 KiB (17,7 % menos): Riquísimo de 40,5 a 32,5 KiB y Tuperno de 23,3 a 20,0 KiB. Los extractos posteriores muestran ambas imágenes con `loading="eager"`, nuevos `srcset/sizes` y variantes de 640 px en móvil. Estas cifras corresponden a los recursos de cada diagnóstico, no al peso total de la página ni a ahorros garantizados. Los ahorros estimados por caché e imágenes no deben sumarse, pues pueden solaparse.
+
+### Decisiones y limitaciones
+
+- **LCP y CLS:** no se incluyen esas advertencias en los extractos posteriores. Es compatible con las correcciones locales, pero no demuestra un valor concreto de LCP ni CLS en producción. El CLS cero sigue siendo un resultado de las muestras locales documentadas debajo.
+- **Imágenes:** se mantienen las variantes responsivas, los originales y la calidad WebP actual. Las miniaturas móviles de 640 px se muestran en cajas de 343 px CSS; se debe considerar el DPR antes de reducir su resolución. No se justifica sacrificar nitidez para eliminar la estimación restante de 37,4 KiB.
+- **Caché:** GitHub Pages conserva un TTL de 600 s. Se acepta la limitación del proveedor; no se introduce un Service Worker ni se cambia el alojamiento para eliminar esta advertencia.
+- **CSS y red:** se mantienen los 5,1 KiB de CSS bloqueante. No hay candidatos adicionales de preconnect en el extracto de escritorio. El aumento de latencia de ruta crítica, especialmente en escritorio, se registra sin atribuirlo a una regresión del código: se requieren mediciones repetidas y comparables para determinar su causa.
+
+### Estado y pendientes
+
+**Optimización técnica: lista con observaciones no bloqueantes.** No se recomiendan más cambios de código únicamente para eliminar las advertencias restantes. Queda pendiente registrar las cuatro puntuaciones y FCP, LCP, TBT, CLS y Speed Index posteriores al despliegue en ambos dispositivos, idealmente con los informes completos. Las puntuaciones móviles anteriores (99/100/100/100) y las métricas de escritorio anteriores no se presentan como resultados de esta nueva versión desplegada. No se dispone de métricas de campo ni se declara conformidad WCAG completa.
+
+Se mantienen como pendientes la validación manual con tecnologías de asistencia, el seguimiento de dependencias y la configuración de Google Search Console e indexación. La versión permanece en **0.4.0**.
+
 ## Ajuste local de LCP móvil/escritorio y CLS — 0.4.0
 
 **13.12.2026 · Validado localmente, sin commit, push ni despliegue.** Se incorpora la nueva identificación aportada por el propietario: Riquísimo como LCP móvil y Tuperno como LCP de escritorio, y un CLS de aproximadamente 0,042. No se dispone de los informes PSI exportados y no se atribuyen nuevas puntuaciones PSI ni métricas de campo a estos cambios. Este apartado sustituye la política de prioridad solo móvil del ajuste anterior, que se conserva debajo como antecedente.
