@@ -1,10 +1,10 @@
 # Portafolio personal
 
-**v1.0.0 — Stable, preparada sin publicar**. Astro **7.5.1**, TypeScript **6.0.3** y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Esta preparación consolida el sitio existente sin modificar diseño, contenido, funcionalidades o dependencias. No se han creado commit, push, tag ni release de v1.0.0.
+**v1.0.0 — Primera versión estable, publicada el 13.12.2026.** Astro **7.5.1**, TypeScript **6.0.3** y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Esta versión consolida el sitio existente sin modificar diseño, contenido, funcionalidades o dependencias respecto a la compilación previa a su preparación.
 
-URL de producción configurada: **https://lucianovillanuevar.github.io/portfolio/**.
+**[Visitar portafolio](https://lucianovillanuevar.github.io/portfolio/)** · **[Release v1.0.0](https://github.com/lucianoVillanuevaR/portfolio/releases/tag/v1.0.0)**
 
-El sitio ya está publicado; la preparación local de v1.0.0 no cambia por sí sola la versión desplegada. Las verificaciones públicas anteriores y las comprobaciones actuales de esta preparación están diferenciadas en la auditoría.
+La etiqueta `v1.0.0` apunta al commit [`0b0f827`](https://github.com/lucianoVillanuevaR/portfolio/commit/0b0f8272ee4876280830a3518c2b65653be9f74d). El [despliegue de GitHub Actions](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49145025023) finalizó correctamente en los jobs `build` y `deploy`. La auditoría conserva por separado las comprobaciones de preparación y las verificaciones públicas históricas; no se atribuyen nuevas pruebas manuales o mediciones PSI al lanzamiento.
 
 ## Requisitos y desarrollo
 
@@ -56,7 +56,7 @@ git push origin main
 
 Este ejemplo es para futuras actualizaciones sobre una rama `main` revisada; adaptar el mensaje Conventional Commits al cambio real. En la publicación inicial se creó el commit de versión en `feature/project-case-studies`, se integró en `main` por fast-forward y se hizo push normal. Los siguientes pushes también activarán el despliegue automático. Se puede ejecutar el workflow manualmente desde Actions seleccionando `main`.
 
-Después de una futura publicación de v1.0.0: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos. GitHub Pages determina cabeceras y compresión; se verificaron los tipos MIME y `Cache-Control: max-age=600` (TTL de diez minutos) en la revisión pública anterior. Queda pendiente un análisis completo de cabeceras, compresión y rendimiento de campo. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
+Después de cada actualización publicada: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos. GitHub Pages determina cabeceras y compresión; se verificaron los tipos MIME y `Cache-Control: max-age=600` (TTL de diez minutos) en la revisión pública anterior. Queda pendiente un análisis completo de cabeceras, compresión y rendimiento de campo. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
 
 ## URLs y SEO
 
@@ -64,7 +64,7 @@ Después de una futura publicación de v1.0.0: comprobar las cinco rutas, recurs
 
 El layout genera canonical sin query ni fragmento y Open Graph con URL absoluta, título, descripción, tipo, idioma, nombre del sitio y PNG autorizado con dimensiones y alt. Los casos usan su portada publicada; inicio y Sobre mí reutilizan Workspace de Retro Terminal. La página 404 es `noindex, follow`, no tiene canonical y queda fuera del sitemap. No se añaden fechas, prioridades ni información profesional inferidas.
 
-El sitemap se construye con las mismas colecciones publicadas que las rutas, sin plugins nuevos: [sitemap.xml](https://lucianovillanuevar.github.io/portfolio/sitemap.xml), con las cinco páginas de contenido. `/portfolio/robots.txt` contiene su URL absoluta y se conserva el archivo de verificación HTML de Google. **Search Console e indexación solicitada se registran como estado comunicado por el usuario para esta preparación**; no se accedió a su cuenta ni se afirma que Google ya haya indexado las páginas. La existencia del sitemap y del archivo de verificación no acredita por sí sola el estado de envío o procesamiento en Search Console.
+El sitemap se construye con las mismas colecciones publicadas que las rutas, sin plugins nuevos: [sitemap.xml](https://lucianovillanuevar.github.io/portfolio/sitemap.xml), con las cinco páginas de contenido. `/portfolio/robots.txt` contiene su URL absoluta y se conserva el archivo de verificación HTML de Google. **Search Console e indexación solicitada se registran como estado comunicado por el usuario durante la preparación de v1.0.0**; no se accedió a su cuenta ni se afirma que Google ya haya indexado las páginas. La existencia del sitemap y del archivo de verificación no acredita por sí sola el estado de envío o procesamiento en Search Console.
 
 **Los rastreadores consultan el robots de la raíz del host**, no el de un subdirectorio: este repositorio no puede colocar `https://lucianovillanuevar.github.io/robots.txt`. El sitemap puede gestionarse desde Search Console sin modificar otro repositorio. Véase la [documentación de ubicación de robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt).
 
