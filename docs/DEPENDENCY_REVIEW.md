@@ -1,6 +1,10 @@
 # Revisión de dependencias
 
-## Revisión vigente — Astro 7.5.1, 13.12.2026
+## Preparación de v1.0.0 — 13.12.2026
+
+Se conserva íntegro el árbol instalado de la revisión siguiente: **Astro 7.5.1, TypeScript 6.0.3 y `@astrojs/check` 0.9.12**. La preparación de release cambia solo la versión de la aplicación a 1.0.0; no actualiza dependencias. La nueva ejecución de `npm audit --json` mantiene **cuatro paquetes moderados, cero altos y cero críticos**, con código de salida 1. La causa, exposición y decisión de no aplicar correcciones forzadas siguen siendo las descritas abajo. No hay commit, push, tag o release de v1.0.0; la auditoría final identifica las comprobaciones de esta preparación.
+
+## Revisión de Astro 7.5.1 — realizada durante 0.4.0, 13.12.2026
 
 **Resultado:** Astro se actualizó de **7.4.14 a 7.5.1**, última versión estable de la rama 7 publicada en npm en esta consulta y marcada como estable en las [releases oficiales](https://github.com/withastro/astro/releases/tag/astro%407.5.1). **Las alertas moderadas permanecen**. La aplicación sigue en 0.4.0; no se crearon commits ni se hizo push o despliegue de esta actualización.
 

@@ -1,5 +1,9 @@
 # Arquitectura
 
+## v1.0.0 — Stable, preparada sin publicar
+
+La preparación de v1.0.0 conserva la arquitectura y funcionalidad descritas en este documento. Dependencias actuales: Astro 7.5.1, TypeScript 6.0.3 y `@astrojs/check` 0.9.12; no se actualizan para esta release. Se mantienen `site`, base `/portfolio`, workflow de Pages, cinco rutas de contenido, sitemap y verificación HTML de Search Console. La confirmación de Orca y la solicitud de indexación aportadas por el usuario se registran con sus límites en `FINAL_AUDIT.md`. Los apartados de 0.4.0 se conservan como historial de preparación y publicación de la arquitectura existente.
+
 ## Producción — 0.4.0
 
 Destino confirmado: `https://lucianovillanuevar.github.io/portfolio/`. `astro.config.mjs` define el origen en `site`, `base: '/portfolio'` y `trailingSlash: 'always'`. `src/utils/paths.ts` aplica `BASE_URL` a rutas locales desde los componentes, sin alterar los datos editoriales ni los enlaces externos o de fragmento. Los recursos de Astro y las URLs CSS reciben el prefijo durante la compilación.

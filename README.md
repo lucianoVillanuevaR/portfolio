@@ -1,8 +1,10 @@
 # Portafolio personal
 
-**0.4.0 — Production Ready**. Astro 7, TypeScript estricto y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Publicado en GitHub Pages y verificado el 13.12.2026.
+**v1.0.0 — Stable, preparada sin publicar**. Astro **7.5.1**, TypeScript **6.0.3** y CSS propio con identidad **Classic Slate + Pixel Art + Old Web**. Esta preparación consolida el sitio existente sin modificar diseño, contenido, funcionalidades o dependencias. No se han creado commit, push, tag ni release de v1.0.0.
 
 URL de producción configurada: **https://lucianovillanuevar.github.io/portfolio/**.
+
+El sitio ya está publicado; la preparación local de v1.0.0 no cambia por sí sola la versión desplegada. Las verificaciones públicas anteriores y las comprobaciones actuales de esta preparación están diferenciadas en la auditoría.
 
 ## Requisitos y desarrollo
 
@@ -20,15 +22,16 @@ Portada local: `http://localhost:4321/portfolio/`. Vista de diseño: `http://loc
 
 ```sh
 npm run validate
+npm audit
 npm run build
 npm run preview
 ```
 
-`validate` ejecuta los diagnósticos de Astro/TypeScript y el build. La ejecución adicional de `build` permite reproducir la comprobación solicitada de la versión. Preview sirve `http://localhost:4321/portfolio/` salvo que se elija otro puerto; es una herramienta local, no el servidor que se publica.
+`validate` ejecuta los diagnósticos de Astro/TypeScript y el build. `npm audit` mantiene cuatro paquetes con alertas moderadas de construcción y termina con código 1; no equivale a una revisión de seguridad aprobada. No se aplican correcciones forzadas. Preview sirve `http://localhost:4321/portfolio/` salvo que se elija otro puerto; es una herramienta local, no el servidor que se publica.
 
 Rutas públicas bajo `/portfolio/`: inicio, `sobre-mi/`, `proyectos/riquisimo/`, `proyectos/ferreteria-tuperno/` y `proyectos/retro-terminal/`. La compilación incluye también `404.html`, `sitemap.xml` y `robots.txt`. Las secciones opcionales no generan rutas sin contenido real y `published: true`.
 
-La auditoría actual y sus límites están en [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md). Se reutilizaron las herramientas locales de navegador y Axe sin añadir dependencias al proyecto. Lighthouse y la revisión con tecnologías de asistencia siguen pendientes; la primera ejecución real del workflow y la verificación pública ya se completaron. Las alertas moderadas conocidas se mantienen en [docs/DEPENDENCY_REVIEW.md](docs/DEPENDENCY_REVIEW.md); no ejecutar correcciones forzadas.
+La auditoría actual y sus límites están en [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md). Los informes PSI aportados por el propietario y las pruebas automatizadas anteriores están documentados con su alcance; no se ejecutó una nueva medición PSI para preparar v1.0.0. **El usuario confirma el funcionamiento general con Orca**; no se atribuyen pruebas manuales específicas, versiones de Orca/navegador o conformidad WCAG completa a esa confirmación. Ampliar la cobertura con tecnologías de asistencia sigue siendo una mejora de seguimiento. Las cuatro alertas moderadas conocidas permanecen en [docs/DEPENDENCY_REVIEW.md](docs/DEPENDENCY_REVIEW.md).
 
 La publicación inicial corresponde al commit [`230cfab`](https://github.com/lucianoVillanuevaR/portfolio/commit/230cfabf94abad3a390aba1a965e1f6b38399699), integrado por fast-forward en `main`. [Actions #1](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49136329422) terminó con `build` y `deploy` correctos. Las cinco rutas públicas, recursos, enlaces, canonical, sitemap, 404, teclado, panel y carruseles fueron comprobados sobre la URL real. Los 137 archivos públicos cotejados coinciden con el build; la marca `.nojekyll` queda fuera de esa comprobación HTTP. El detalle y las limitaciones están en la auditoría.
 
@@ -53,7 +56,7 @@ git push origin main
 
 Este ejemplo es para futuras actualizaciones sobre una rama `main` revisada; adaptar el mensaje Conventional Commits al cambio real. En la publicación inicial se creó el commit de versión en `feature/project-case-studies`, se integró en `main` por fast-forward y se hizo push normal. Los siguientes pushes también activarán el despliegue automático. Se puede ejecutar el workflow manualmente desde Actions seleccionando `main`.
 
-Después del primer despliegue: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos; ejecutar Lighthouse. GitHub Pages determina cabeceras y compresión; se verificaron los tipos MIME y `Cache-Control: max-age=600` de los recursos públicos. Queda pendiente un análisis completo de cabeceras, compresión y rendimiento de campo. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
+Después de una futura publicación de v1.0.0: comprobar las cinco rutas, recursos, anclas, teclado, panel y carruseles sobre la URL pública; probar una ruta inexistente y verificar HTTP 404 y la página propia; comprobar HTTPS, caché y metadatos. GitHub Pages determina cabeceras y compresión; se verificaron los tipos MIME y `Cache-Control: max-age=600` (TTL de diez minutos) en la revisión pública anterior. Queda pendiente un análisis completo de cabeceras, compresión y rendimiento de campo. No publicar `.audit/`, `.env`, `node_modules/` ni el código fuente como artefacto: el workflow publica solo `dist/`.
 
 ## URLs y SEO
 
@@ -61,7 +64,9 @@ Después del primer despliegue: comprobar las cinco rutas, recursos, anclas, tec
 
 El layout genera canonical sin query ni fragmento y Open Graph con URL absoluta, título, descripción, tipo, idioma, nombre del sitio y PNG autorizado con dimensiones y alt. Los casos usan su portada publicada; inicio y Sobre mí reutilizan Workspace de Retro Terminal. La página 404 es `noindex, follow`, no tiene canonical y queda fuera del sitemap. No se añaden fechas, prioridades ni información profesional inferidas.
 
-El sitemap se construye con las mismas colecciones publicadas que las rutas, sin plugins nuevos. `/portfolio/robots.txt` contiene su URL absoluta. **Los rastreadores consultan el robots de la raíz del host**, no el de un subdirectorio: este repositorio no puede colocar `https://lucianovillanuevar.github.io/robots.txt`. Si se administra el sitio raíz de la cuenta, se puede registrar allí la referencia a este sitemap; también se puede enviarlo en Search Console después de publicar. No se modificó otro repositorio. Véase la [documentación de ubicación de robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt).
+El sitemap se construye con las mismas colecciones publicadas que las rutas, sin plugins nuevos: [sitemap.xml](https://lucianovillanuevar.github.io/portfolio/sitemap.xml), con las cinco páginas de contenido. `/portfolio/robots.txt` contiene su URL absoluta y se conserva el archivo de verificación HTML de Google. **Search Console e indexación solicitada se registran como estado comunicado por el usuario para esta preparación**; no se accedió a su cuenta ni se afirma que Google ya haya indexado las páginas. La existencia del sitemap y del archivo de verificación no acredita por sí sola el estado de envío o procesamiento en Search Console.
+
+**Los rastreadores consultan el robots de la raíz del host**, no el de un subdirectorio: este repositorio no puede colocar `https://lucianovillanuevar.github.io/robots.txt`. El sitemap puede gestionarse desde Search Console sin modificar otro repositorio. Véase la [documentación de ubicación de robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt).
 
 ## Estructura y contenido
 

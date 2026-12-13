@@ -1,5 +1,43 @@
 # Auditoría técnica final para producción
 
+## Preparación de release estable v1.0.0 — estado vigente
+
+**13.12.2026 · LISTO CON OBSERVACIONES para formalizar la release cuando se autorice.** Se prepara **v1.0.0**, con Astro **7.5.1**, TypeScript **6.0.3** y `@astrojs/check` **0.9.12**, manteniendo el diseño Classic Slate, contenido, funcionalidades, rutas y árbol de dependencias existentes. `package.json`, la versión superior de `package-lock.json` y la entrada raíz de `packages` declaran **1.0.0**. No se creó commit, push, tag, GitHub Release ni despliegue de v1.0.0. Los apartados siguientes son registros anteriores y no sustituyen el estado de esta preparación.
+
+### Search Console, sitemap y accesibilidad: origen de la evidencia
+
+| Aspecto | Estado y alcance |
+| --- | --- |
+| Astro y dependencias | Instalación actual de Astro 7.5.1 y TypeScript 6.0.3 comprobada; sin actualizaciones de dependencias en esta preparación. Los resultados detallados de la actualización previa están en `DEPENDENCY_REVIEW.md`. |
+| Search Console | Se conserva el archivo de verificación HTML de Google, presente en `public/`, en el build y accesible con HTTP 200 en la URL pública. Search Console se registra como estado comunicado por el usuario; no se consultó su cuenta ni sus informes privados. La presencia del archivo por sí sola no demuestra el estado de propiedad o procesamiento en la consola. |
+| Sitemap | `https://lucianovillanuevar.github.io/portfolio/sitemap.xml` contiene las cinco URLs de contenido, tanto en el build como en la respuesta pública comprobada. Robots referencia esa URL absoluta. No incluye 404, vista de desarrollo o páginas opcionales sin publicar. No se infiere un estado de envío/aceptación en Search Console a partir de que el XML exista. |
+| Indexación solicitada | **Solicitud comunicada por el usuario para esta preparación.** No se afirma que Google haya completado la indexación ni se inventan fechas, cobertura o resultados de la inspección de URLs. Queda al propietario seguir su procesamiento en Search Console. |
+| Orca | **El usuario confirma el funcionamiento general con Orca.** No se documentan como realizadas pruebas manuales específicas de menú, panel, Escape, carruseles o retorno del foco con ese lector; tampoco se atribuyen versiones de Orca, navegador, plataforma o una matriz de resultados no aportada. |
+| Alcance de accesibilidad | Las comprobaciones automatizadas históricas y la confirmación general de Orca son evidencias distintas. La preparación no repite una auditoría WCAG completa ni declara conformidad completa a partir de puntuaciones PSI o de esa confirmación. Ampliar cobertura manual sigue siendo seguimiento, no una ausencia de funcionamiento confirmado. |
+
+### Validación ejecutada para v1.0.0
+
+| Comprobación | Resultado real |
+| --- | --- |
+| `npm run validate` | 41 archivos; cero errores, warnings e hints. Compilación estática correcta: seis páginas Astro, sitemap, robots y recursos públicos. |
+| `npm audit --json` | **Cuatro paquetes moderados, cero altos, cero críticos**, código de salida **1**. Los avisos permanecen y no se presentan como una auditoría de seguridad aprobada. |
+| Manifiestos y dependencias | Tres campos de versión sincronizados en 1.0.0. Todas las entradas no raíz de `packages` son idénticas a las del lockfile anterior; también se conservan rangos, scripts, motores y configuración. |
+| Diseño, imágenes y funcionalidades | **Los 156 archivos del build son idénticos byte a byte** a la compilación anterior a cambiar la versión. No se modificó código, estilos, originales, variantes ni comportamiento. Esta comparación no se presenta como una nueva sesión manual o una nueva ejecución de Lighthouse/Axe. |
+| Rutas, metadatos y enlaces | Cinco rutas de contenido con 200 en preview bajo `/portfolio/`; títulos/descripciones, canonical y Open Graph comprobados. **76 destinos locales**, incluidos recursos y anclas, correctos. Los **43 destinos externos del DOM**, incluidos canonical públicos, respondieron 200 a consultas sin autenticación. Sin errores JavaScript o de consola en el recorrido de las cinco páginas. |
+| Contrato de publicación | 156 archivos con 200; HTML, `srcset`, recursos y CSS bajo la base correcta; sitemap con cinco URLs, robots y cuatro rutas inexistentes con 404 propia. La verificación HTML de Google se sirve como recurso estático y no se trata como página editorial. |
+| Lectura pública, sin despliegue | Las cinco rutas actuales, sitemap, robots y archivo de verificación de Google respondieron 200 en HTTPS; canonical y URLs del sitemap coinciden con el origen configurado. Son comprobaciones del sitio ya publicado, **no evidencia de que v1.0.0 esté desplegada**. |
+| GitHub Pages | `site`, base `/portfolio` y workflow sin cambios. Se verificaron push desde `main`, Node de `.nvmrc`, `npm ci`, `npm run validate`, carga de `dist/` y dependencia del job de publicación. No se ejecutó una nueva acción remota. |
+| Documentación | README, CHANGELOG, roadmap, arquitectura y revisión de dependencias distinguen preparación de v1.0.0 de los hitos publicados de 0.4.0. Los enlaces relativos comprobados existen; no se cambia el historial de versiones ya publicadas por un estado ficticio de release. |
+
+Los recorridos actuales se automatizaron con el Chrome/Playwright local ya disponible. La documentación de PSI, Axe y flujos funcionales anteriores se conserva con sus fechas y límites; **no se inventan pruebas manuales específicas** para esta release. Evidencias locales, ignoradas por Git: `.audit/release-1.0.0/validate.log`, `npm-audit.json`, `contracts.json`, `checks.json`, `external.json`, `public-readonly.json`, inventario de artefactos y copias de los manifiestos anteriores.
+
+### Observaciones y bloqueos
+
+- **No se detectaron bloqueos funcionales o de compilación para preparar v1.0.0.** La formalización de la release y su publicación requieren una autorización posterior y no se realizaron aquí.
+- **Cuatro alertas moderadas pendientes:** corresponden a Astro, SVGO, css-select y css-what por propagación de tres avisos de css-what. La cadena instalada sigue en SVGO 4.1.0 → css-select 6.0.0 / css-what 7.0.0; la corrección de css-what 8.1.0 no entra en esos rangos. La exposición observada está en construcción/desarrollo, sin esas bibliotecas en los scripts públicos ni entrada de SVG/selectores de visitantes. Esto limita el vector observado pero no elimina los avisos. Seguimiento y fuentes en `DEPENDENCY_REVIEW.md`; no se usaron correcciones forzadas, overrides o downgrades.
+- **Indexación:** la solicitud no acredita inclusión en Google ni es una garantía de plazos. La limitación del robots en un subdirectorio se conserva; su estado no se convierte en un bloqueo del sitemap público.
+- **Accesibilidad y rendimiento:** Orca tiene confirmación general del usuario; sigue siendo útil ampliar cobertura manual sin afirmar conformidad completa. Las puntuaciones PSI anteriores no son métricas de campo ni una nueva medición de v1.0.0. GitHub Pages mantiene el TTL de 600 s documentado; no se cambia la política de caché.
+
 ## Verificación PSI posterior al despliegue de optimizaciones — 0.4.0
 
 **13.12.2026 · Despliegue confirmado; diagnósticos PSI de producción revisados.** URL: [Inicio](https://lucianovillanuevar.github.io/portfolio/). El commit [8de19db](https://github.com/lucianoVillanuevaR/portfolio/commit/8de19dbbe0bd1b743e326746b6634bcb79edcad9) incorporó los ajustes descritos en el apartado siguiente a `main`. La [ejecución 49139478248 de GitHub Actions](https://github.com/lucianoVillanuevaR/portfolio/actions/runs/49139478248) terminó correctamente en los jobs `build` y `deploy`. Los apartados locales anteriores se conservan como antecedentes históricos.
@@ -53,7 +91,7 @@ Las cinco métricas aparecen en verde en ambos informes. El CLS de escritorio po
 
 **Optimización técnica: lista con observaciones no bloqueantes.** Las puntuaciones posteriores al despliegue quedan registradas (escritorio 100/100/100/100; móvil 99/100/100/100). No se recomiendan más cambios de código únicamente para eliminar las advertencias restantes. Queda pendiente precisar FCP y CLS móvil a partir del informe original y conservar los informes completos si están disponibles. No se dispone de métricas de campo ni se declara conformidad WCAG completa.
 
-Se mantienen como pendientes la validación manual con tecnologías de asistencia, el seguimiento de dependencias y la configuración de Google Search Console e indexación. La versión permanece en **0.4.0**.
+En aquel registro quedaban pendientes la validación manual con tecnologías de asistencia, el seguimiento de dependencias y Search Console/indexación. La preparación de v1.0.0 actualiza esos estados al inicio de este documento con la confirmación general de Orca y la solicitud de indexación aportadas por el usuario; no implica indexación completada ni pruebas manuales específicas nuevas. La versión de este registro histórico era **0.4.0**.
 
 ## Ajuste local de LCP móvil/escritorio y CLS — 0.4.0
 
